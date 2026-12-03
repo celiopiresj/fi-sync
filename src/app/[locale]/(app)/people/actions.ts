@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth/server";
+import { getActingUserId } from "@/lib/auth/acting-user";
 import { formatPersonName } from "@/lib/format-person-name";
 import { personSchema, refinePerson, type PersonFormValues } from "./_schema/schema";
 import { splitPersonPhone } from "./_lib/phone";
@@ -12,6 +13,11 @@ import type { StatementPeriod } from "./_types/types";
 import { parseCalendarDate, todayCalendarDate } from "@/lib/date";
 
 async function requireUserId() {
+  // Set only by the MCP endpoint after verifying an OAuth access token
+  // (src/lib/auth/acting-user.ts); otherwise the browser session.
+  const actingUserId = getActingUserId();
+  if (actingUserId) return actingUserId;
+
   const { data: session } = await auth.getSession();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");

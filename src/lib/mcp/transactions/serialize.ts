@@ -78,17 +78,3 @@ export function serializeFormOptions(options: TransactionFormOptions) {
     defaultCreditAccountId: options.defaultCreditAccountId,
   };
 }
-
-// Recursively turns Date values into "YYYY-MM-DD" for results that come
-// straight from an action (invoice previews) rather than a row mapped
-// above. Every date these actions return is a @db.Date column.
-export function withDateOnlyKeys(value: unknown): unknown {
-  if (value instanceof Date) return dateOnlyKey(value);
-  if (Array.isArray(value)) return value.map(withDateOnlyKeys);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, withDateOnlyKeys(entry)]),
-    );
-  }
-  return value;
-}

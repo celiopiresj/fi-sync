@@ -29,7 +29,19 @@ import {
 import { periodRange } from "@/app/[locale]/(app)/transactions/_lib/period";
 import { resolveSpecialTransactionKind } from "@/app/[locale]/(app)/transactions/_lib/special-transaction";
 import { creditFormValuesFromRow, debitFormValuesFromRow } from "./form-values";
-import { serializeFormOptions, serializeTransaction, withDateOnlyKeys } from "./serialize";
+import { serializeFormOptions, serializeTransaction } from "./serialize";
+import {
+  actionResult,
+  amountSchema,
+  currentMonth,
+  dateSchema,
+  json,
+  monthSchema,
+  monthToPeriod,
+  paymentMethodSchema,
+  splitsSchema,
+  toolError,
+} from "../shared";
 
 // The transactions screen, as MCP tools. Every tool calls the screen's own
 // Server Action (src/app/[locale]/(app)/transactions/actions.ts) — the
@@ -43,35 +55,13 @@ import { serializeFormOptions, serializeTransaction, withDateOnlyKeys } from "./
 // not UI text. Messages coming back from the actions are the app's own
 // translated strings.
 
-const monthSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}$/)
-  .describe("Calendar month as YYYY-MM.");
-const dateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .describe("Calendar date as YYYY-MM-DD.");
-const amountSchema = z
-  .string()
-  .min(1)
-  .describe(
-    "Positive amount, '.' or ',' as decimal separator (e.g. '184.90'); simple + - * / expressions like '120+35' are accepted. The sign comes from `type`.",
-  );
 const typeSchema = z.enum(["expense", "income"]);
 const statusSchema = z
   .enum(["PENDING", "COMPLETED"])
   .describe("COMPLETED = already paid/received; PENDING = scheduled or not paid yet.");
-const paymentMethodSchema = z
-  .enum(["CASH", "DEBIT_CARD", "BANK_TRANSFER", "PIX", "BOLETO", "OTHER"])
-  .describe("How the money moved. Not used for credit-card purchases.");
 const recurrenceSchema = z
   .enum(["none", "daily", "weekly", "monthly"])
   .describe("Repeat this transaction. Cannot be combined with installments.");
-const splitsSchema = z
-  .array(z.object({ personId: z.string(), amount: amountSchema }))
-  .describe(
-    "Divide the amount between people (ids from get_transaction_options). The first entry is who paid; the amounts must add up to the total. Omit when not divided.",
-  );
 const idsSchema = z.array(z.string()).min(1).max(200);
 
 const filterShape = {
@@ -124,18 +114,13 @@ type FilterInput = {
   recurrence?: "all" | "recurring" | "oneOff";
 };
 
-function monthToPeriod(month: string) {
-  const [year, monthNumber] = month.split("-").map(Number);
-  return { year: year!, month: monthNumber! - 1 };
-}
-
 // Same filter shape the screen sends, defaulting the period to the
 // current month like the screen's period stepper does.
 function toFilters(input: FilterInput): TransactionFilters {
   const range =
     input.from || input.to
       ? { from: input.from, to: input.to }
-      : periodRange(monthToPeriod(input.month ?? todayCalendarDate().slice(0, 7)));
+      : periodRange(monthToPeriod(input.month ?? currentMonth()));
   const groupFilter =
     input.accountGroup === "cards"
       ? ALL_CARDS_ACCOUNT_FILTER
@@ -152,20 +137,6 @@ function toFilters(input: FilterInput): TransactionFilters {
     purchaseKind: input.purchaseKind,
     recurrence: input.recurrence,
   };
-}
-
-function json(data: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
-}
-
-// Every write action answers `{ error: string | null, ... }`; a non-null
-// error is surfaced as a tool error so the model sees it failed.
-function actionResult(result: { error: string | null } & Record<string, unknown>) {
-  return { ...json(withDateOnlyKeys(result)), isError: result.error !== null };
-}
-
-function toolError(message: string) {
-  return { ...json({ error: message }), isError: true };
 }
 
 async function selfPersonId() {
@@ -244,7 +215,7 @@ export function registerTransactionTools(server: McpServer) {
     },
     async ({ month, accountId, accountGroup }) => {
       const filters = toFilters({ accountId, accountGroup });
-      const anchor = monthToPeriod(month ?? todayCalendarDate().slice(0, 7));
+      const anchor = monthToPeriod(month ?? currentMonth());
       return json(await getMonthlyBalances(anchor, filters.accountId));
     },
   );
@@ -285,7 +256,7 @@ export function registerTransactionTools(server: McpServer) {
           : Promise.resolve(null),
       ]);
       if (!invoice) return toolError("Not a credit-card account.");
-      return json(withDateOnlyKeys({ invoice, installments: cycles, today: todayCalendarDate() }));
+      return json({ invoice, installments: cycles, today: todayCalendarDate() });
     },
   );
 

@@ -1,6 +1,6 @@
 # Servidor MCP (Gemini, Claude e outros clientes)
 
-O fi-sync expõe a tela de transações como um servidor MCP remoto em
+O fi-sync expõe as telas do app como um servidor MCP remoto em
 `/api/mcp`, para usar pelo Gemini (apps personalizados), Claude ou outro
 cliente MCP. Qualquer usuário cadastrado pode conectar; cada um só vê e
 altera os próprios dados.
@@ -14,8 +14,8 @@ altera os próprios dados.
 - **Verificação:** `/api/mcp` valida o token com `@neon/oauth`
   (`src/lib/mcp/auth.ts`), exigindo `aud = MCP_RESOURCE_URL`. Os metadados
   RFC 9728 ficam em `/.well-known/oauth-protected-resource/...`.
-- **Ferramentas:** `src/lib/mcp/transactions/tools.ts` chama as **mesmas
-  Server Actions** da tela (`transactions/actions.ts`), executadas como o
+- **Ferramentas:** cada `src/lib/mcp/<tela>/tools.ts` chama as **mesmas
+  Server Actions** da tela (`<tela>/actions.ts`), executadas como o
   usuário do token via `runAsUser` (`src/lib/auth/acting-user.ts`). Não há
   uma segunda cópia das regras de fatura, parcelas, divisão entre pessoas,
   recorrência ou transferência.
@@ -33,29 +33,36 @@ altera os próprios dados.
 
 ## Ferramentas
 
-| Ferramenta | Action da tela |
-|---|---|
-| `get_transaction_options` | `getTransactionFormOptions` |
-| `list_transactions` | `listTransactions` |
-| `get_transaction` | `getTransactionById` |
-| `get_category_breakdown` | `getCategoryExpenseBreakdown` |
-| `get_monthly_balances` | `getMonthlyBalances` |
-| `get_account_balance` | `getAccountBalanceBreakdown` |
-| `preview_card_invoice` | `previewInvoiceCycle` + `previewInstallmentCycles` |
-| `create_transaction` | `createDebitTransaction` |
-| `create_card_purchase` | `createCreditTransaction` |
-| `create_transfer` | `createTransfer` |
-| `create_transactions_batch` | `createTransactionsBatch` |
-| `create_card_purchases_batch` | `createCreditTransactionsBatch` |
-| `update_transaction` | `updateDebitTransaction` / `updateCreditTransaction` |
-| `update_transactions_bulk` | `updateTransactionsBulk` |
-| `delete_transaction` | `deleteTransaction` |
-| `delete_transactions_bulk` | `deleteTransactionsBulk` |
+O servidor monta-se em `src/lib/mcp/server.ts`; cada tela registra as
+suas em `src/lib/mcp/<tela>/tools.ts`, sempre chamando o `actions.ts`
+daquela tela. São 84 ferramentas:
 
-Fora do MCP: importação de extrato por arquivo (o cliente MCP não envia
-arquivo). Lançamentos especiais (transferência, pagamento de fatura,
-parcela de empréstimo, saldo inicial, movimento de investimento) não são
-editados pelo MCP, igual à tela.
+| Tela | Ferramentas |
+|---|---|
+| Visão geral | `get_home_overview`, `get_wallet_overview`, `get_more_overview`, `get_projections`, `get_projection_month` |
+| Transações | `get_transaction_options`, `list_transactions`, `get_transaction`, `get_category_breakdown`, `get_monthly_balances`, `get_account_balance`, `preview_card_invoice`, `create_transaction`, `create_card_purchase`, `create_transfer`, `create_transactions_batch`, `create_card_purchases_batch`, `update_transaction`, `update_transactions_bulk`, `delete_transaction`, `delete_transactions_bulk` |
+| Contas | `list_accounts`, `get_account`, `create_account`, `update_account`, `delete_account`, `toggle_account_status`, `toggle_default_account` |
+| Cartões | `list_credit_cards`, `create_credit_card`, `update_credit_card`, `delete_credit_card`, `toggle_credit_card_status`, `toggle_physical_card_status`, `get_card_payoff_options`, `get_card_payoff` |
+| Faturas | `list_invoices`, `get_invoice`, `get_invoice_people_owed`, `get_payable_accounts`, `pay_invoice`, `update_invoice_payment_date` |
+| Categorias | `list_categories`, `create_category`, `update_category`, `delete_category` |
+| Pessoas | `list_people`, `get_person_statement`, `create_person`, `update_person`, `delete_person` |
+| Recorrências | `list_recurrences`, `create_recurrence`, `update_recurrence`, `delete_recurrence`, `extend_recurrence`, `advance_recurrence` |
+| Orçamentos | `get_budget`, `get_budget_options`, `suggest_budget_limits`, `create_budget`, `update_budget`, `copy_budget_from_previous_month`, `list_budget_groups`, `create_budget_group`, `rename_budget_group`, `delete_budget_group` |
+| Empréstimos | `get_loan_options`, `list_loans`, `get_loan`, `create_loan`, `update_loan`, `delete_loan`, `pay_loan_installment`, `settle_loan`, `undo_loan_payment` |
+| Investimentos | `list_investment_accounts`, `get_investment_account`, `get_investment_movement_options`, `create_investment_account`, `update_investment_account`, `delete_investment_account`, `toggle_investment_account_status`, `create_investment_movement` |
+
+As ferramentas de edição (`update_*`) mudam só os campos enviados: o
+registro atual vira os mesmos valores que o formulário de edição da tela
+preencheria, e só o que veio na chamada é sobrescrito. Os resultados
+saem compactos (`src/lib/mcp/shared.ts`): datas `YYYY-MM-DD`, sem cores e
+ícones.
+
+Fora do MCP, de propósito: Open Finance (restrito ao dono, e importar
+exige a revisão na tela), vincular Telegram, importar extrato por
+arquivo (o cliente MCP não envia arquivo) e login/senha. Lançamentos
+especiais (transferência, pagamento de fatura, parcela de empréstimo,
+saldo inicial, movimento de investimento) não são editados por
+`update_transaction`, igual à tela — cada um tem a sua ferramenta.
 
 ## Configuração no Console do Neon
 

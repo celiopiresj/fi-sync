@@ -152,7 +152,11 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   `requireUserId()` honors) instead of re-implementing writes with
   Prisma, so MCP and the screen can't drift. Never set the acting user
   from anything but a verified token. Tool names/descriptions are
-  English model instructions, not UI text. See `docs/mcp.md`.
+  English model instructions, not UI text. Every screen is exposed: a
+  new screen's `requireUserId()` checks `getActingUserId()` first, and
+  its tools go in `src/lib/mcp/<screen>/tools.ts`, registered in
+  `src/lib/mcp/server.ts`. Telegram linking and Open Finance stay
+  session-only on purpose (no acting-user check). See `docs/mcp.md`.
 - Everything app-related lives under `src/` (`src/app`, `src/components`,
   `src/lib`, etc.) — that's the Next.js `src` directory convention. Only
   `public/` (static assets) stays at the repo root, per Next.js requirements.

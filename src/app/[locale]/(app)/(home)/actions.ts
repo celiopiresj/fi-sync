@@ -2,6 +2,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth/server";
+import { getActingUserId } from "@/lib/auth/acting-user";
 import { prisma } from "@/lib/prisma";
 import { parseCalendarDate, todayCalendarDate, dateOnlyKey } from "@/lib/date";
 import { listAccounts } from "../accounts/actions";
@@ -12,7 +13,13 @@ import { listRecurrences } from "../recurrences/actions";
 import { currentPeriod, periodRange, shiftPeriod, type Period } from "../transactions/_lib/period";
 import { formatMonthAbbreviationPtBr } from "../transactions/_lib/format-month-label";
 
-async function requireUser() {
+async function requireUser(): Promise<{ id: string; name?: string | null }> {
+  // Set only by the MCP endpoint after verifying an OAuth access token
+  // (src/lib/auth/acting-user.ts). A token carries no profile, so the
+  // greeting name is simply absent there.
+  const actingUserId = getActingUserId();
+  if (actingUserId) return { id: actingUserId, name: null };
+
   const { data: session } = await auth.getSession();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");

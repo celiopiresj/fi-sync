@@ -1,17 +1,40 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerAccountTools } from "./accounts/tools";
+import { registerBudgetTools } from "./budgets/tools";
+import { registerCardTools } from "./cards/tools";
+import { registerCategoryTools } from "./categories/tools";
+import { registerInvestmentTools } from "./investments/tools";
+import { registerInvoiceTools } from "./invoices/tools";
+import { registerLoanTools } from "./loans/tools";
+import { registerOverviewTools } from "./overview/tools";
+import { registerPeopleTools } from "./people/tools";
+import { registerRecurrenceTools } from "./recurrences/tools";
 import { registerTransactionTools } from "./transactions/tools";
 
 // One fresh server per request (the endpoint is stateless — see
 // src/app/api/mcp/route.ts). Each screen exposed over MCP registers its
-// own tools from its own module, the way transactions does here.
+// own tools from its own module, each calling that screen's Server
+// Actions. Deliberately left out: Open Finance (owner-only, and imports
+// need the on-screen review), Telegram linking, statement file import and
+// sign-in/account security.
 export function createFiSyncMcpServer() {
   const server = new McpServer(
-    { name: "fi-sync", version: "1.0.0" },
+    { name: "fi-sync", version: "1.1.0" },
     {
       instructions:
-        "fi-sync is the user's personal finance app (amounts in BRL). Start with get_transaction_options to learn the ids of accounts, cards, categories and people. Amounts are signed: positive is income, negative is expense. Always confirm with the user before creating, editing or deleting anything.",
+        "fi-sync is the user's personal finance app (amounts in BRL, dates YYYY-MM-DD). Start with get_transaction_options to learn the ids of accounts, cards, categories and people; get_home_overview and get_wallet_overview give the big picture. Amounts in results are signed: positive is income, negative is expense. Always confirm with the user before creating, editing, paying or deleting anything.",
     },
   );
+  registerOverviewTools(server);
   registerTransactionTools(server);
+  registerAccountTools(server);
+  registerCardTools(server);
+  registerInvoiceTools(server);
+  registerCategoryTools(server);
+  registerPeopleTools(server);
+  registerRecurrenceTools(server);
+  registerBudgetTools(server);
+  registerLoanTools(server);
+  registerInvestmentTools(server);
   return server;
 }
