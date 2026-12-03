@@ -13,7 +13,9 @@
   "dependencies": {
     "@ai-sdk/groq": "^4.0.37",
     "@base-ui/react": "^1.7.0",
-    "@neondatabase/auth": "0.4.2-beta",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@neon/oauth": "0.3.0",
+    "@neondatabase/auth": "0.7.0-beta",
     "@neondatabase/serverless": "^1.1.0",
     "@phosphor-icons/react": "^2.1.10",
     "@prisma/adapter-neon": "^7.9.1",

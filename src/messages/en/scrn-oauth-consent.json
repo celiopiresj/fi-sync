@@ -1,0 +1,34 @@
+{
+  "title": "Allow access",
+  "description": "An app wants to access your fi-sync account",
+
+  "cards": {
+    "client": {
+      "unknown": "An app",
+      "wants": "{client} wants to access your fi-sync account"
+    },
+    "access": {
+      "title": "On your behalf, it will be able to:",
+      "read": "See your accounts, cards, categories, people and transactions",
+      "write": "Create, edit and delete transactions and transfers"
+    },
+    "privacy": "It only reaches your own data. You can revoke access at any time in the connected app."
+  },
+
+  "buttons": {
+    "allow": "Allow",
+    "deny": "Deny",
+    "submitting": "Sending…"
+  },
+
+  "status": {
+    "loading": "Loading the access request…"
+  },
+
+  "errors": {
+    "failed": {
+      "title": "Couldn't complete the request",
+      "description": "Go back to the app that asked for access and try connecting again"
+    }
+  }
+}

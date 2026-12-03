@@ -20,7 +20,20 @@
     "generic": {
       "title": "Couldn't sign in",
       "description": "Check your email and password and try again"
+    },
+    "oauthExpired": {
+      "title": "This sign-in link has expired",
+      "description": "Go back to the app that asked for access (Gemini, Claude…) and connect again"
+    },
+    "oauthFailed": {
+      "title": "Couldn't continue connecting",
+      "description": "Try again. If it keeps failing, go back to the app and connect again"
     }
+  },
+
+  "oauth": {
+    "notice": "Sign in to connect fi-sync to another app",
+    "continuing": "Continuing the connection…"
   },
 
   "footer": {

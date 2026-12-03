@@ -1,0 +1,34 @@
+{
+  "title": "Permitir acesso",
+  "description": "Um aplicativo quer acessar sua conta do fi-sync",
+
+  "cards": {
+    "client": {
+      "unknown": "Um aplicativo",
+      "wants": "{client} quer acessar sua conta do fi-sync"
+    },
+    "access": {
+      "title": "Ele poderá, em seu nome:",
+      "read": "Ver suas contas, cartões, categorias, pessoas e lançamentos",
+      "write": "Criar, editar e excluir lançamentos e transferências"
+    },
+    "privacy": "Ele só acessa os seus dados. Você pode revogar o acesso a qualquer momento no aplicativo conectado."
+  },
+
+  "buttons": {
+    "allow": "Permitir",
+    "deny": "Recusar",
+    "submitting": "Enviando…"
+  },
+
+  "status": {
+    "loading": "Carregando o pedido de acesso…"
+  },
+
+  "errors": {
+    "failed": {
+      "title": "Não foi possível concluir o pedido",
+      "description": "Volte para o aplicativo que pediu acesso e tente conectar de novo"
+    }
+  }
+}

@@ -7,15 +7,18 @@ import { Link } from "@/i18n/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
+import { AuthLoadingScreen } from "@/components/auth/auth-loading-screen";
 import { FormError } from "@/components/form/form-error";
 import { isNextRedirectError } from "@/lib/next/is-redirect-error";
 import { useZodForm } from "@/lib/form/use-zod-form";
 import { signInWithEmail } from "./actions";
-import { signInSchema } from "./schema";
+import { signInSchema } from "./_schema/schema";
+import { useOAuthAuthorization } from "./_hooks/use-oauth-authorization";
 
 export default function SignInPage() {
   const t = useTranslations("scrn-sign-in");
   const [serverError, setServerError] = useState<string | null>(null);
+  const oauth = useOAuthAuthorization();
 
   const form = useZodForm(signInSchema, {
     defaultValues: {
@@ -25,9 +28,11 @@ export default function SignInPage() {
     onSubmit: async ({ value }) => {
       setServerError(null);
       try {
-        const result = await signInWithEmail(value);
+        const result = await signInWithEmail(value, { oauth: oauth.isOAuth });
         if (result?.error) {
           setServerError(result.error);
+        } else if (oauth.isOAuth) {
+          await oauth.continueAuthorization();
         }
       } catch (err) {
         if (isNextRedirectError(err)) {
@@ -38,10 +43,23 @@ export default function SignInPage() {
     },
   });
 
+  // An expired authorization can't be resumed by signing in again — only
+  // the client app can start a new one, so the form would be a dead end.
+  if (oauth.status === "expired") {
+    return (
+      <AuthShell title={t("title")} description={t("oauth.notice")}>
+        <FormError
+          title={t("errors.oauthExpired.title")}
+          description={t("errors.oauthExpired.description")}
+        />
+      </AuthShell>
+    );
+  }
+
   return (
     <AuthShell
       title={t("title")}
-      description={t("description")}
+      description={oauth.isOAuth ? t("oauth.notice") : t("description")}
       footer={
         <>
           {t("footer.noAccount")}{" "}
@@ -51,7 +69,14 @@ export default function SignInPage() {
         </>
       }
     >
-      <GoogleSignInButton label={t("buttons.google")} />
+      {oauth.status === "continuing" && <AuthLoadingScreen label={t("oauth.continuing")} />}
+
+      <FormError
+        title={t("errors.oauthFailed.title")}
+        description={oauth.status === "failed" ? t("errors.oauthFailed.description") : null}
+      />
+
+      <GoogleSignInButton label={t("buttons.google")} callbackURL={oauth.googleCallbackUrl} />
 
       <AuthDivider label={t("divider")} />
 

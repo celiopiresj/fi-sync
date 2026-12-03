@@ -20,7 +20,20 @@
     "generic": {
       "title": "Não foi possível entrar",
       "description": "Verifique seu e-mail e senha e tente novamente"
+    },
+    "oauthExpired": {
+      "title": "Este link de acesso expirou",
+      "description": "Volte para o aplicativo que pediu acesso (Gemini, Claude…) e conecte de novo"
+    },
+    "oauthFailed": {
+      "title": "Não foi possível continuar a conexão",
+      "description": "Tente de novo. Se continuar, volte para o aplicativo e conecte outra vez"
     }
+  },
+
+  "oauth": {
+    "notice": "Entre na sua conta para conectar o fi-sync a outro aplicativo",
+    "continuing": "Continuando a conexão…"
   },
 
   "footer": {

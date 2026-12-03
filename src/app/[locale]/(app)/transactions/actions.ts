@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth/server";
+import { getActingUserId } from "@/lib/auth/acting-user";
 import {
   dateOnlyKey,
   parseCalendarDate,
@@ -123,6 +124,12 @@ function parseSearchAmount(search: string): number | null {
 }
 
 async function requireUserId() {
+  // Set only by the MCP endpoint, after verifying an OAuth access token
+  // (see src/lib/auth/acting-user.ts) — the same user scoping as a
+  // browser session, just authenticated by a bearer token instead.
+  const actingUserId = getActingUserId();
+  if (actingUserId) return actingUserId;
+
   const { data: session } = await auth.getSession();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");

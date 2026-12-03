@@ -143,6 +143,16 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   after imports. Changes affect future imports only: never move saved
   transactions or reset receipts. Check the destination shown during review
   again at save time so a changed preference cannot silently reroute a draft.
+- **The MCP server (`/api/mcp`) is open to every user, and each user
+  only reaches their own data.** Unlike Open Finance, it is not
+  owner-only. Access requires a Neon Auth OAuth access token whose
+  `aud` is `MCP_RESOURCE_URL`; the token's `sub` is the acting user.
+  MCP tools must call the screens' own Server Actions (run through
+  `runAsUser` from `src/lib/auth/acting-user.ts`, which their
+  `requireUserId()` honors) instead of re-implementing writes with
+  Prisma, so MCP and the screen can't drift. Never set the acting user
+  from anything but a verified token. Tool names/descriptions are
+  English model instructions, not UI text. See `docs/mcp.md`.
 - Everything app-related lives under `src/` (`src/app`, `src/components`,
   `src/lib`, etc.) — that's the Next.js `src` directory convention. Only
   `public/` (static assets) stays at the repo root, per Next.js requirements.
