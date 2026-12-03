@@ -1018,7 +1018,10 @@ export function TransactionsView({
         const isMixedSelection = selectedTypes.size > 1;
         const bulkCategories = isMixedSelection
           ? []
-          : categories.filter((category) => selectedTypes.has(category.type));
+          : categories.filter(
+              (category) =>
+                selectedTypes.has(category.type) || category.type === "LOAN",
+            );
 
         return (
           <BulkActionsBar

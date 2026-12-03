@@ -126,7 +126,7 @@ export function CreditBatchTransactionTable({
   // single-transaction forms' pickers follow.
   const categoryType = draft.type === "income" ? "INCOME" : "EXPENSE";
   const filteredCategories = categories.filter(
-    (category) => category.type === categoryType,
+    (category) => category.type === categoryType || category.type === "LOAN",
   );
 
   // Same "cai na fatura que fecha em X" (+ "na fatura atual seria a
@@ -187,7 +187,7 @@ export function CreditBatchTransactionTable({
       if (patch.type !== undefined && patch.type !== current.type) {
         const nextCategoryType = patch.type === "income" ? "INCOME" : "EXPENSE";
         const category = categories.find((c) => c.id === current.categoryId);
-        if (category && category.type !== nextCategoryType) next.categoryId = "";
+        if (category && category.type !== nextCategoryType && category.type !== "LOAN") next.categoryId = "";
       }
       return next;
     });

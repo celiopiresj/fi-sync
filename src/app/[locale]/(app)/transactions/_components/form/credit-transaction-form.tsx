@@ -311,7 +311,7 @@ export function CreditTransactionForm({
   // comment below).
   const categoryType = type === "income" ? "INCOME" : "EXPENSE";
   const filteredCategories = categories.filter(
-    (category) => category.type === categoryType,
+    (category) => category.type === categoryType || category.type === "LOAN",
   );
 
   const isFirstCategoryTypeRender = useRef(true);

@@ -55,7 +55,7 @@ export function ImportCreditRowFields({
   // picker in this screen follows.
   const categoryType = value.type === "income" ? "INCOME" : "EXPENSE";
   const filteredCategories = categories.filter(
-    (category) => category.type === categoryType,
+    (category) => category.type === categoryType || category.type === "LOAN",
   );
 
   function patch(next: Partial<CreditBatchRowFormValues>) {
@@ -65,7 +65,7 @@ export function ImportCreditRowFields({
     if (next.type !== undefined && next.type !== value.type) {
       const nextCategoryType = next.type === "income" ? "INCOME" : "EXPENSE";
       const category = categories.find((c) => c.id === value.categoryId);
-      if (category && category.type !== nextCategoryType) {
+      if (category && category.type !== nextCategoryType && category.type !== "LOAN") {
         onChange({ ...next, categoryId: "" });
         return;
       }

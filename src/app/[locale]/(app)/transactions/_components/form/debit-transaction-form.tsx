@@ -261,7 +261,7 @@ export function DebitTransactionForm({
   // vice-versa, was never a real option, just noise in the list.
   const categoryType = type === "income" ? "INCOME" : "EXPENSE";
   const filteredCategories = categories.filter(
-    (category) => category.type === categoryType,
+    (category) => category.type === categoryType || category.type === "LOAN",
   );
 
   // Switching the type toggle can leave a selected category that no

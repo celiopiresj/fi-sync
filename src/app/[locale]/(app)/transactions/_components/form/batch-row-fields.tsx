@@ -75,7 +75,7 @@ export function BatchRowFields({
   // single-transaction forms' pickers follow.
   const categoryType = value.type === "income" ? "INCOME" : "EXPENSE";
   const filteredCategories = categories.filter(
-    (category) => category.type === categoryType,
+    (category) => category.type === categoryType || category.type === "LOAN",
   );
 
   function patch(next: Partial<BatchRowFormValues>) {
@@ -85,7 +85,7 @@ export function BatchRowFields({
     if (next.type !== undefined && next.type !== value.type) {
       const nextCategoryType = next.type === "income" ? "INCOME" : "EXPENSE";
       const category = categories.find((c) => c.id === value.categoryId);
-      if (category && category.type !== nextCategoryType) {
+      if (category && category.type !== nextCategoryType && category.type !== "LOAN") {
         onChange({ ...next, categoryId: "" });
         return;
       }
