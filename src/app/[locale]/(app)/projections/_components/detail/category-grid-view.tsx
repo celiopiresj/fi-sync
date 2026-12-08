@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { invoiceStatusKey } from "../../_lib/invoice-status";
 import {
   BriefcaseIcon,
   CaretDownIcon,
@@ -378,7 +379,7 @@ export function CategoryGridView({
             <div className="space-y-3 p-4">
               {cards.length === 0 ? (
                 <p className="py-4 text-center text-xs text-muted-foreground">
-                  Nenhuma fatura prevista neste mês.
+                  {t("cardsEmpty")}
                 </p>
               ) : (
                 cards.map((card) => {
@@ -421,11 +422,11 @@ export function CategoryGridView({
                                     badgeStyle.badge,
                                   )}
                                 >
-                                  {card.invoiceStatus ?? "Aberta"}
+                                  {t(`invoiceStatus.${invoiceStatusKey(card.invoiceStatus)}`)}
                                 </span>
                               </div>
                               <p className="mt-0.5 text-xs text-muted-foreground">
-                                Vencimento: <strong className="text-foreground">{shortDate(card.dueDate)}</strong>
+                                {t("dueLabel")} <strong className="text-foreground">{shortDate(card.dueDate)}</strong>
                               </p>
                             </div>
                           </div>

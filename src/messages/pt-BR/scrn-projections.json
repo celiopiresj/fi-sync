@@ -160,7 +160,15 @@
       "otherDates": "Demais Vencimentos",
       "diagnosticTitle": "Diagnóstico de Liquidez",
       "diagnosticDeficit": "Maior saída concentrada em {date}",
-      "diagnosticAdvice": "A fatura do {card} ({amount}) consome {percentage}% de toda a sua receita mensal prevista."
+      "diagnosticAdvice": "A fatura do {card} ({amount}) consome {percentage}% de toda a sua receita mensal prevista.",
+      "cardsEmpty": "Nenhuma fatura prevista neste mês.",
+      "dueLabel": "Vencimento:",
+      "invoiceStatus": {
+        "open": "Aberta",
+        "closed": "Fechada",
+        "partiallyPaid": "Parcialmente paga",
+        "paid": "Paga"
+      }
     }
   }
 }

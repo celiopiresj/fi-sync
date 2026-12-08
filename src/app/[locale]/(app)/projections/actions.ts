@@ -539,6 +539,8 @@ export async function getProjectionDetail(monthId: string) {
             invoiceId: true,
             invoice: {
               select: {
+                dueDate: true,
+                status: true,
                 account: {
                   select: {
                     name: true,
@@ -669,6 +671,8 @@ export async function getProjectionDetail(monthId: string) {
     date: transaction.date,
     isInvoicePayment: transaction.invoicePayment !== null,
     paidInvoiceId: transaction.invoicePayment?.invoiceId ?? null,
+    paidInvoiceDueDate: transaction.invoicePayment?.invoice?.dueDate ?? null,
+    paidInvoiceStatus: transaction.invoicePayment?.invoice?.status ?? null,
     cardAccountName:
       transaction.invoicePayment?.invoice?.account?.name ?? null,
     cardColorStyle:
@@ -699,13 +703,23 @@ export async function getProjectionDetail(monthId: string) {
   // above — or still open with its own separate row for whatever
   // remains). No cardLastFourDigits: it settles the whole invoice, not
   // one specific physical card on the account.
-  const paidCardsBreakdown = transactionsWithSelfShare
-    .filter(
-      (transaction): transaction is typeof transaction & { paidInvoiceId: string } =>
-        transaction.selfShare < 0 && transaction.paidInvoiceId !== null,
-    )
-    .map((transaction) => ({
-      id: transaction.id,
+  // Several payments of the same invoice (a partial one, then the rest)
+  // are one invoice, not one row per payment: merged per invoiceId, and
+  // into the invoice's own still-owed row when part of it remains. The
+  // row keeps the invoice's real dueDate and status.
+  const cardsByInvoice = new Map(
+    stillOwedCardsBreakdown.map((card) => [card.invoiceId, { ...card }]),
+  );
+  for (const transaction of transactionsWithSelfShare) {
+    if (transaction.selfShare >= 0 || transaction.paidInvoiceId === null) continue;
+    const paid = Math.abs(transaction.selfShare);
+    const existing = cardsByInvoice.get(transaction.paidInvoiceId);
+    if (existing) {
+      existing.amount += paid;
+      continue;
+    }
+    cardsByInvoice.set(transaction.paidInvoiceId, {
+      id: transaction.paidInvoiceId,
       invoiceId: transaction.paidInvoiceId,
       name: transaction.cardAccountName ?? cleanCardName(transaction.name),
       cardLastFourDigits: null,
@@ -713,12 +727,13 @@ export async function getProjectionDetail(monthId: string) {
         transaction.cardAccountName ?? transaction.name,
         transaction.cardColorStyle,
       ),
-      dueDate: transaction.date,
-      amount: Math.abs(transaction.selfShare),
-      invoiceStatus: "PAID" as const,
-    }));
+      dueDate: transaction.paidInvoiceDueDate ?? transaction.date,
+      amount: paid,
+      invoiceStatus: transaction.paidInvoiceStatus ?? "PAID",
+    });
+  }
 
-  const cardsBreakdown = [...stillOwedCardsBreakdown, ...paidCardsBreakdown].sort(
+  const cardsBreakdown = [...cardsByInvoice.values()].sort(
     (a, b) => a.dueDate.getTime() - b.dueDate.getTime(),
   );
 

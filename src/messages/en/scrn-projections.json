@@ -160,7 +160,15 @@
       "otherDates": "Other Due Dates",
       "diagnosticTitle": "Liquidity Diagnostic",
       "diagnosticDeficit": "Largest expense concentrated on {date}",
-      "diagnosticAdvice": "The {card} invoice ({amount}) consumes {percentage}% of all your expected monthly income."
+      "diagnosticAdvice": "The {card} invoice ({amount}) consumes {percentage}% of all your expected monthly income.",
+      "cardsEmpty": "No invoices expected this month.",
+      "dueLabel": "Due:",
+      "invoiceStatus": {
+        "open": "Open",
+        "closed": "Closed",
+        "partiallyPaid": "Partially paid",
+        "paid": "Paid"
+      }
     }
   }
 }
