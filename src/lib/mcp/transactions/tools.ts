@@ -355,7 +355,7 @@ export function registerTransactionTools(server: McpServer) {
     {
       title: "Transfer money",
       description:
-        "Moves money without counting it as income or expense. target=account: between two of the user's accounts. target=person: from one person's share of an account to a person's share of another account. target=balance: moves an account's whole balance (or one person's share of it) to another account; no amount. Confirm with the user before calling.",
+        "Moves money without counting it as income or expense. target=account: between two of the user's accounts, optionally moving one person's share (personId) between banks while it stays theirs. target=person: from one person's share of an account to a person's share of another account. target=balance: moves an account's whole balance (or one person's share of it) to another account; no amount. Confirm with the user before calling.",
       inputSchema: {
         target: z.enum(["account", "person", "balance"]),
         accountId: z.string().describe("Source account."),
@@ -363,7 +363,7 @@ export function registerTransactionTools(server: McpServer) {
         personId: z
           .string()
           .optional()
-          .describe("target=person: source person. target=balance: whose share to move (omit for everyone)."),
+          .describe("target=account: whose money is moving (omit for the user's own). target=person: source person. target=balance: whose share to move (omit for everyone)."),
         toPersonId: z.string().optional().describe("target=person: destination person."),
         amount: amountSchema.optional().describe("Not used for target=balance."),
         date: dateSchema.optional().describe("Defaults to today."),

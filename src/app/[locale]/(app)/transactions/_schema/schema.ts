@@ -366,7 +366,9 @@ export const transferSchema = z.object({
   // "account" target only.
   toAccountId: z.string(),
   // "person" target: the source person (paired with accountId). "balance"
-  // target: whose share to move ("" = everyone).
+  // target: whose share to move ("" = everyone). "account" target: whose
+  // money is changing banks ("" = the user's own, no splits) — both legs
+  // carry a split for that same person.
   personId: z.string(),
   // "person" target only: the destination person (paired with
   // toAccountId).

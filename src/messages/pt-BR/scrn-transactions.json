@@ -324,10 +324,12 @@
       "toPerson": "Para (pessoa)",
       "toAccount": "Para (conta)",
       "descriptionOptional": "Opcional",
-      "allPeople": "Todas"
+      "allPeople": "Todas",
+      "owner": "De quem é o dinheiro",
+      "ownerSelf": "Meu"
     },
     "hint": {
-      "account": "Não entra em receitas nem despesas: o dinheiro só muda de conta.",
+      "account": "Não entra em receitas nem despesas: o dinheiro só muda de conta. Escolhendo uma pessoa, a parte dela sai de uma conta e entra na outra, e o saldo total dela não muda.",
       "person": "Move o valor da pessoa e conta de origem para a pessoa e conta de destino. Não entra em receitas nem despesas, mas muda o saldo de cada pessoa.",
       "balance": "Esvazia a conta de origem e leva o saldo para a outra, inclusive se for negativo. Escolhendo uma pessoa, move só a parte dela."
     },

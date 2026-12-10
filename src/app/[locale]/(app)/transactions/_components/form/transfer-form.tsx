@@ -151,8 +151,11 @@ export function TransferForm({
     !isBalance &&
     Boolean(sourceAccountName) &&
     (target === "account" || Boolean(selectedPersonName));
+  // "Entre minhas contas" with an owner picked shows that person's share,
+  // same as "com uma pessoa".
+  const showsPersonBalance = Boolean(personId && selectedPersonName);
   const currentBalance =
-    target === "person"
+    showsPersonBalance
       ? (breakdown?.people.find((person) => person.personId === personId)
           ?.balance ?? 0)
       : (breakdown?.balance ?? 0);
@@ -368,6 +371,26 @@ export function TransferForm({
           )}
         </form.AppField>
 
+        {target === "account" && (
+          <form.AppField name="personId">
+            {(field) => (
+              <field.PickerRowField
+                label={t("transfer.fields.owner")}
+                placeholder={t("fields.choosePlaceholder")}
+                // Empty is the common case: your own money changing banks.
+                emptyOption={{ label: t("transfer.fields.ownerSelf") }}
+                options={people
+                  .filter((person) => !person.isSelf)
+                  .map((person) => ({
+                    value: person.id,
+                    label: person.name,
+                  }))}
+                formatDisplay={formatPersonName}
+              />
+            )}
+          </form.AppField>
+        )}
+
         {isBalance && (
           <form.AppField name="personId">
             {(field) => (
@@ -406,8 +429,8 @@ export function TransferForm({
 
       {showCurrentBalance && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-          <span className="min-w-0 truncate text-xs text-muted-foreground">
-            {target === "person" && selectedPersonName
+          <span className="min-w-0 break-words text-xs text-muted-foreground">
+            {showsPersonBalance && selectedPersonName
               ? t("transfer.currentBalance.person", {
                   name: formatPersonName(selectedPersonName),
                   account: sourceAccountName ?? "",

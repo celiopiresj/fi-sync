@@ -324,10 +324,12 @@
       "toPerson": "To (person)",
       "toAccount": "To (account)",
       "descriptionOptional": "Optional",
-      "allPeople": "Everyone"
+      "allPeople": "Everyone",
+      "owner": "Whose money",
+      "ownerSelf": "Mine"
     },
     "hint": {
-      "account": "Not counted as income or expense: the money only changes accounts.",
+      "account": "Not counted as income or expense: the money only changes accounts. Pick a person to move their share from one account to the other; their total balance stays the same.",
       "person": "Moves the amount from the source person and account to the destination person and account. It doesn't count as income or expense, but it changes each person's balance.",
       "balance": "Empties the source account into the other one, negative balances included. Pick a person to move only their share."
     },

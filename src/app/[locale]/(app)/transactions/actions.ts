@@ -1280,6 +1280,22 @@ export async function createTransfer(data: TransferFormValues) {
     // Raw string on this schema (the balance target has no amount field
     // — see transferSchema), already checked positive by refineTransfer.
     amount = parseAmountInput(value.amount) ?? 0;
+
+    // Optional owner: whose money is moving banks. Both legs carry a
+    // split for that same person, so their share drops on the source and
+    // rises on the destination by the same amount — their total balance
+    // is unchanged. Left blank, no splits: unattributed legs fold into the
+    // user's own share (see getAccountPeopleBalances).
+    if (value.personId) {
+      const person = await prisma.person.findFirst({
+        where: { id: value.personId, userId },
+        select: { id: true },
+      });
+      if (!person) {
+        return { error: t("transfer.errors.invalidPerson") };
+      }
+      shares = [{ personId: person.id, amount }];
+    }
   }
 
   const isBalanceTransfer = value.target === "balance";
@@ -1338,6 +1354,7 @@ export async function createTransfer(data: TransferFormValues) {
 
   revalidateTransactions();
   revalidatePath("/accounts");
+  if (shares.length) revalidatePath("/people");
   return { error: null };
 }
 
