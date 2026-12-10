@@ -392,7 +392,8 @@
     "today": "Hoje, {date}",
     "yesterday": "Ontem, {date}",
     "dateHeader": "{weekday}, {date}",
-    "summary": "Dia {dayValue} · Acum. {accValue}"
+    "summary": "Dia {dayValue} · Saldo {balanceValue}",
+    "summaryAccumulated": "Dia {dayValue} · Acum. {accValue}"
   },
   "menu": {
     "edit": "Editar",

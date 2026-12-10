@@ -51,6 +51,7 @@ export function useTransactionsData(
     // something else happened to trigger a refetch.
     queryClient.invalidateQueries({ queryKey: ["transactions"] });
     queryClient.invalidateQueries({ queryKey: ["monthly-balances"] });
+    queryClient.invalidateQueries({ queryKey: ["daily-balances"] });
     queryClient.invalidateQueries({ queryKey: ["category-breakdown"] });
     // A credit-card transaction (tasks/015.md reunited these on this
     // screen) also affects the invoice it landed in (/invoices) and the

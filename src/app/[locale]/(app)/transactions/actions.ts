@@ -450,6 +450,66 @@ export async function getMonthlyBalances(
   }));
 }
 
+// Real money on hand at the end of each day of [from, to]: everything
+// ever posted to the bank/cash accounts up to that day (initial balance
+// included, same as the account balance), so day one already starts
+// from what was there before the period. Card purchases are left out —
+// they only leave the bank when the invoice is paid, and that payment is
+// itself a transaction on the bank account. A specific bank account in
+// the filter narrows it to that one; a card filter shows the bank total.
+// Keyed by "yyyy-MM-dd" for every day in the range that moved, plus the
+// opening balance for days before the first movement.
+export async function getDailyBalances(
+  from: string | undefined,
+  to: string | undefined,
+  accountId?: string,
+): Promise<{ opening: number; endOfDay: Record<string, number> }> {
+  const userId = await requireUserId();
+
+  let accountWhere: Record<string, unknown> = {
+    account: { type: { in: [...TRANSFERABLE_ACCOUNT_TYPES] } },
+  };
+  if (accountId && accountId !== ALL_CARDS_ACCOUNT_FILTER && accountId !== ALL_NON_CARD_ACCOUNTS_FILTER) {
+    const account = await prisma.account.findFirst({
+      where: { id: accountId, userId },
+      select: { type: true },
+    });
+    if (account && (TRANSFERABLE_ACCOUNT_TYPES as readonly string[]).includes(account.type)) {
+      accountWhere = { accountId };
+    }
+  }
+  const base = { userId, ...accountWhere };
+  const fromDate = from ? parseCalendarDate(from) : undefined;
+  const toDate = to ? parseCalendarDate(to) : undefined;
+
+  const [before, days] = await Promise.all([
+    fromDate
+      ? prisma.transaction.aggregate({
+          where: { ...base, date: { lt: fromDate } },
+          _sum: { amount: true },
+        })
+      : null,
+    prisma.transaction.groupBy({
+      by: ["date"],
+      where: {
+        ...base,
+        date: { ...(fromDate ? { gte: fromDate } : {}), ...(toDate ? { lte: toDate } : {}) },
+      },
+      _sum: { amount: true },
+      orderBy: { date: "asc" },
+    }),
+  ]);
+
+  const opening = before?._sum.amount ?? new Prisma.Decimal(0);
+  let running = opening;
+  const endOfDay: Record<string, number> = {};
+  for (const day of days) {
+    running = running.plus(day._sum.amount ?? 0);
+    endOfDay[dateOnlyKey(day.date)] = running.toNumber();
+  }
+  return { opening: opening.toNumber(), endOfDay };
+}
+
 export type CategoryBreakdownItem = {
   id: string;
   name: string;

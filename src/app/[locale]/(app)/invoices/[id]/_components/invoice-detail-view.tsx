@@ -303,7 +303,7 @@ export function InvoiceDetailView({
         },
         format,
       ),
-      summary: tTransactions("group.summary", {
+      summary: tTransactions("group.summaryAccumulated", {
         dayValue: format.number(dayTotal, { style: "currency", currency: "BRL" }),
         accValue: format.number(accumulated, { style: "currency", currency: "BRL" }),
       }),

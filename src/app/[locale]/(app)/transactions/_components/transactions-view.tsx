@@ -38,6 +38,8 @@ import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useTransactionFormOptions } from "../_hooks/use-transaction-form-options";
 import { useTransactionsData } from "../_hooks/use-transactions-data";
+import { useDailyBalances } from "../_hooks/use-daily-balances";
+import { balanceOnDay } from "../_lib/balance-on-day";
 import { scopeRowsToPerson } from "../_lib/scope-to-person";
 import { formatGroupDateHeader } from "../_lib/format-group-date";
 import { formatSignedAmount } from "../_lib/format-signed-amount";
@@ -415,24 +417,21 @@ export function TransactionsView({
   // section 5): the group header used to show only the accumulated
   // figure, unlabeled, which reads as if it were the day's own total.
   // Both maps are needed to label it correctly below.
-  const { dailyTotalByDateKey, accumulatedByDateKey } = useMemo(() => {
-    const dailyTotalByDateKey = new Map<string, number>();
+  const dailyTotalByDateKey = useMemo(() => {
+    const totals = new Map<string, number>();
     for (const transaction of visibleTransactions) {
       const key = dateOnlyKey(transaction.effectiveDate);
-      dailyTotalByDateKey.set(
-        key,
-        (dailyTotalByDateKey.get(key) ?? 0) + transaction.amount,
-      );
+      totals.set(key, (totals.get(key) ?? 0) + transaction.amount);
     }
-    const orderedKeys = [...dailyTotalByDateKey.keys()].sort(); // "yyyy-MM-dd" sorts chronologically
-    const accumulatedByDateKey = new Map<string, number>();
-    let running = 0;
-    for (const key of orderedKeys) {
-      running += dailyTotalByDateKey.get(key)!;
-      accumulatedByDateKey.set(key, running);
-    }
-    return { dailyTotalByDateKey, accumulatedByDateKey };
+    return totals;
   }, [visibleTransactions]);
+  // "Saldo" in the header is the real bank/cash balance at the end of
+  // that day (getDailyBalances), not a running sum of the visible rows.
+  const { data: dailyBalances } = useDailyBalances(
+    filters.from,
+    filters.to,
+    filters.accountId,
+  );
 
   // The transaction forms/batch table should only offer active accounts
   // (tasks/007: archived accounts disappear from transaction pickers) —
@@ -473,7 +472,6 @@ export function TransactionsView({
   // the two.
   function formatGroupHeaderParts(dateKey: string) {
     const dayTotal = dailyTotalByDateKey.get(dateKey) ?? 0;
-    const accumulated = accumulatedByDateKey.get(dateKey) ?? 0;
     return {
       label: formatGroupDateHeader(
         dateKey,
@@ -490,10 +488,12 @@ export function TransactionsView({
           style: "currency",
           currency: "BRL",
         }),
-        accValue: format.number(accumulated, {
-          style: "currency",
-          currency: "BRL",
-        }),
+        balanceValue: dailyBalances
+          ? format.number(balanceOnDay(dailyBalances, dateKey), {
+              style: "currency",
+              currency: "BRL",
+            })
+          : tCommon("status.loading"),
       }),
     };
   }

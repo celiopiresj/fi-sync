@@ -392,7 +392,8 @@
     "today": "Today, {date}",
     "yesterday": "Yesterday, {date}",
     "dateHeader": "{weekday}, {date}",
-    "summary": "Day {dayValue} · Accum. {accValue}"
+    "summary": "Day {dayValue} · Balance {balanceValue}",
+    "summaryAccumulated": "Day {dayValue} · Accum. {accValue}"
   },
   "menu": {
     "edit": "Edit",
