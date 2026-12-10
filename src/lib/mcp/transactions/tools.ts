@@ -455,6 +455,7 @@ export function registerTransactionTools(server: McpServer) {
               installmentAmountMode: z.enum(["total", "perInstallment"]).optional(),
               skipPastInstallments: z.boolean().optional(),
               personId: z.string().optional(),
+              splits: splitsSchema.optional(),
             }),
           )
           .min(1)
@@ -469,7 +470,7 @@ export function registerTransactionTools(server: McpServer) {
             accountId: row.accountId,
             cardId: row.cardId,
             categoryId: row.categoryId,
-            personId: row.personId ?? self,
+            personId: row.personId ?? row.splits?.[0]?.personId ?? self,
             description: row.description,
             type: row.type,
             date: row.date ?? todayCalendarDate(),
@@ -477,6 +478,7 @@ export function registerTransactionTools(server: McpServer) {
             installments: String(row.installments ?? 1),
             installmentAmountMode: row.installmentAmountMode ?? "total",
             skipPastInstallments: row.skipPastInstallments ?? false,
+            splits: row.splits ?? [],
           })),
         ),
       );

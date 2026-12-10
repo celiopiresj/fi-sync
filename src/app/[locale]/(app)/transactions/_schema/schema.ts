@@ -556,6 +556,12 @@ export const creditBatchRowSchema = z.object({
   // instead. Ignored unless installments > 1 and the first installment's
   // due date is already in the past.
   skipPastInstallments: z.boolean(),
+  // Same personId/splits convention as batchRowSchema above (empty = not
+  // divided). Splits sum to the typed `amount` — the whole purchase in
+  // "total" mode, one installment in "perInstallment" mode — and are
+  // scaled per installment server-side by resolveSplitsCreateInput,
+  // exactly like the single credit form.
+  splits: z.array(splitSchema),
 });
 
 export type CreditBatchRowFormValues = z.input<typeof creditBatchRowSchema>;
@@ -573,4 +579,5 @@ export const emptyCreditBatchRow: CreditBatchRowFormValues = {
   installments: "1",
   installmentAmountMode: "total",
   skipPastInstallments: false,
+  splits: [],
 };

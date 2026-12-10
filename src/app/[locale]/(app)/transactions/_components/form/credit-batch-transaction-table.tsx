@@ -31,6 +31,7 @@ import type {
   PersonOption,
 } from "../../_types/types";
 import { INSTALLMENT_OPTIONS } from "../../_constants/constants";
+import { BatchSplitsFields } from "./batch-splits-fields";
 import { ChipSelect, DateChipSelect } from "./chip-select";
 import { CreatePersonInline } from "./create-person-inline";
 import { PastInstallmentsDialog } from "./past-installments-dialog";
@@ -90,6 +91,10 @@ export function CreditBatchTransactionTable({
   // null means the draft form is building a brand-new entry.
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [queue, setQueue] = useState<CreditBatchRowFormValues[]>([]);
+  // Bumped whenever the draft switches to a different row (committed,
+  // edited, cancelled) so BatchSplitsFields remounts and re-derives its
+  // "dividing" toggle from that row — same as the debit batch's own.
+  const [draftKey, setDraftKey] = useState(0);
   // Set (instead of committing straight to `queue`) when handleAddOrSave
   // finds this row's first installment already past due — see
   // PastInstallmentsDialog's own doc comment.
@@ -209,7 +214,8 @@ export function CreditBatchTransactionTable({
 
     // Chips "remember" their last value for the next entry — only
     // description/amount reset, same convention as debit's own batch.
-    setDraft({ ...snapshot, description: "", amount: "" });
+    setDraft({ ...snapshot, description: "", amount: "", splits: [] });
+    setDraftKey((key) => key + 1);
   }
 
   function handleAddOrSave() {
@@ -233,6 +239,19 @@ export function CreditBatchTransactionTable({
     if (missingLabel || resolved === null) {
       setDraftError(t("batch.missingField", { field: missingLabel ?? "" }));
       return;
+    }
+    // Same splits-sum-matches-amount rule as the debit batch: the split
+    // amounts add up to the typed value (the whole purchase in "total"
+    // mode, one installment in "perInstallment" mode).
+    if (draft.splits.length > 0) {
+      const splitsTotal = draft.splits.reduce(
+        (sum, split) => sum + (Number(split.amount.replace(",", ".")) || 0),
+        0,
+      );
+      if (Math.abs(splitsTotal - resolved) > 0.01) {
+        setDraftError(t("splits.mismatch"));
+        return;
+      }
     }
     setDraftError(null);
 
@@ -263,12 +282,14 @@ export function CreditBatchTransactionTable({
     setDraft(queue[index]);
     setEditingIndex(index);
     setDraftError(null);
+    setDraftKey((key) => key + 1);
   }
 
   function handleCancelEdit() {
     setEditingIndex(null);
-    setDraft((current) => ({ ...current, description: "", amount: "" }));
+    setDraft((current) => ({ ...current, description: "", amount: "", splits: [] }));
     setDraftError(null);
+    setDraftKey((key) => key + 1);
   }
 
   function handleDelete(index: number) {
@@ -333,6 +354,9 @@ export function CreditBatchTransactionTable({
         const person = people.find((p) => p.id === row.personId);
         return person ? formatPersonName(person.name) : null;
       })(),
+      row.splits.length > 1
+        ? t("table.splitPill", { count: row.splits.length })
+        : null,
     ];
     return parts.filter(Boolean).join(" · ");
   }
@@ -503,6 +527,13 @@ export function CreditBatchTransactionTable({
             </div>
           )}
 
+          <BatchSplitsFields
+            key={draftKey}
+            value={draft}
+            onChange={patchDraft}
+            people={people}
+          />
+
           {invoicePreview && (
             <p className="text-[11px] text-muted-foreground">
               {t("fields.invoicePreview.label", {
@@ -575,8 +606,8 @@ export function CreditBatchTransactionTable({
                         : ""
                   }`}>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">{row.description}</span>
-                    <span className="truncate text-[11px] text-muted-foreground">
+                    <span className="break-words text-sm font-medium">{row.description}</span>
+                    <span className="break-words text-[11px] text-muted-foreground">
                       {subtitleFor(row)}
                     </span>
                   </div>

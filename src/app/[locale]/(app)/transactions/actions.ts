@@ -2170,6 +2170,14 @@ export async function createCreditTransactionsBatch(
     if (!value.personId) {
       return { error: t("batch.personRequired"), rowIndex: index };
     }
+    // Same splits-sum-matches-amount rule as the debit batch and the
+    // single credit form (refineCreditTransaction).
+    if (value.splits.length > 0) {
+      const splitsTotal = value.splits.reduce((sum, split) => sum + split.amount, 0);
+      if (Math.abs(splitsTotal - value.amount) > 0.01) {
+        return { error: t("splits.mismatch"), rowIndex: index };
+      }
+    }
   }
 
   // Every row's account must actually be a credit-card account with
@@ -2236,7 +2244,10 @@ export async function createCreditTransactionsBatch(
           description: value.description,
           status: "COMPLETED",
           personId: value.personId,
-          splits: [],
+          // Scaled to each installment's own amount inside
+          // createCreditTransactionRow (resolveSplitsCreateInput) — the
+          // same path the single credit form uses.
+          splits: value.splits,
           type: value.type,
         },
         amount: installmentAmount,
