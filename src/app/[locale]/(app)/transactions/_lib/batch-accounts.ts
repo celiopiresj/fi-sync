@@ -23,3 +23,14 @@ export function filterDebitBatchAccounts(
       account.type === "CASH",
   );
 }
+
+// The credit-card counterpart: active CREDIT_CARD accounts, the only
+// ones createCreditTransactionsBatch accepts — same filter
+// transactions-view.tsx applies before opening the credit sheet.
+export function filterCreditBatchAccounts(
+  accounts: AccountOption[],
+): AccountOption[] {
+  return accounts.filter(
+    (account) => account.type === "CREDIT_CARD" && account.status === "ACTIVE",
+  );
+}

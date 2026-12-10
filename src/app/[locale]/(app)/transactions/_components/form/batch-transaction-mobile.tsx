@@ -16,7 +16,11 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { emptyBatchRow, type BatchRowFormValues } from "../../_schema/schema";
-import { parseAmountLoose, resolveAmount } from "../../_lib/batch-amounts";
+import {
+  hasSplitWithoutPerson,
+  parseAmountLoose,
+  resolveAmount,
+} from "../../_lib/batch-amounts";
 import { filterDebitBatchAccounts } from "../../_lib/batch-accounts";
 import type {
   AccountOption,
@@ -122,6 +126,7 @@ export function BatchTransactionMobile({
     if (resolveAmount(row.amount) === null) return false;
     if (!row.paymentMethod) return false;
     if (!row.personId) return false;
+    if (hasSplitWithoutPerson(row.splits)) return false;
     if (row.splits.length > 0) {
       const resolved = resolveAmount(row.amount) ?? 0;
       const splitsTotal = row.splits.reduce(

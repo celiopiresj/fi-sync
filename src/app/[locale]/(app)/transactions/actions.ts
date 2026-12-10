@@ -2,6 +2,7 @@
 
 import { addDays, addMonths } from "date-fns";
 import { getTranslations } from "next-intl/server";
+import { batchIssueFieldKey } from "./_lib/batch-row-errors";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
@@ -2150,8 +2151,12 @@ export async function createCreditTransactionsBatch(
   for (let index = 0; index < rows.length; index++) {
     const result = creditBatchRowSchema.safeParse(rows[index]);
     if (!result.success) {
+      const t = await getTranslations("scrn-transactions");
+      const fieldKey = batchIssueFieldKey(result.error.issues[0]?.path);
       return {
-        error: result.error.issues[0]?.message ?? "Invalid data",
+        error: fieldKey
+          ? t("batch.invalidRowField", { row: index + 1, field: t(fieldKey) })
+          : t("batch.invalidRow", { row: index + 1 }),
         rowIndex: index,
       };
     }
@@ -2544,8 +2549,12 @@ export async function createTransactionsBatch(rows: BatchRowFormValues[]) {
   for (let index = 0; index < rows.length; index++) {
     const result = batchRowSchema.safeParse(rows[index]);
     if (!result.success) {
+      const t = await getTranslations("scrn-transactions");
+      const fieldKey = batchIssueFieldKey(result.error.issues[0]?.path);
       return {
-        error: result.error.issues[0]?.message ?? "Invalid data",
+        error: fieldKey
+          ? t("batch.invalidRowField", { row: index + 1, field: t(fieldKey) })
+          : t("batch.invalidRow", { row: index + 1 }),
         rowIndex: index,
       };
     }

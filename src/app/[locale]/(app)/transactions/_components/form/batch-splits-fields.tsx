@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { AmountInput } from "@/components/form/amount-field";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,21 @@ export function BatchSplitsFields({ value, onChange, people }: BatchSplitsFields
   // definition one that was divided.
   const [isDividing, setIsDividing] = useState(() => value.splits.length > 0);
 
+  // The latest splits, including patches already sent in this same
+  // commit. Several effects below can fire in one commit (e.g. turning
+  // the toggle on runs the "seed payer", "sync payer person" and "sync
+  // payer amount" effects together); reading the render's `splits` in
+  // each of them let a later effect overwrite an earlier one's patch
+  // with a stale array — which is how a divided row could reach the
+  // server with its payer split missing or a part with an empty
+  // personId. Every effect builds on this ref instead.
+  const splitsRef = useRef(value.splits);
+  useLayoutEffect(() => {
+    splitsRef.current = value.splits;
+  });
+
   function patch(next: { splits: BatchRowFormValues["splits"] }) {
+    splitsRef.current = next.splits;
     onChange(next);
   }
 
@@ -63,14 +77,14 @@ export function BatchSplitsFields({ value, onChange, people }: BatchSplitsFields
 
   useEffect(() => {
     if (isDividing) {
-      if (splits.length === 0) {
+      if (splitsRef.current.length === 0) {
         patch({
           splits: [
             { personId: value.personId, amount: centsToAmountString(totalCents) },
           ],
         });
       }
-    } else if (splits.length > 0) {
+    } else if (splitsRef.current.length > 0) {
       patch({ splits: [] });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,9 +92,9 @@ export function BatchSplitsFields({ value, onChange, people }: BatchSplitsFields
 
   useEffect(() => {
     if (!isDividing) return;
-    if (splits[0]?.personId !== value.personId) {
+    if (splitsRef.current[0]?.personId !== value.personId) {
       patch({
-        splits: splits.map((s, i) =>
+        splits: splitsRef.current.map((s, i) =>
           i === 0 ? { ...s, personId: value.personId } : s,
         ),
       });
@@ -91,9 +105,9 @@ export function BatchSplitsFields({ value, onChange, people }: BatchSplitsFields
   useEffect(() => {
     if (!isDividing) return;
     const next = centsToAmountString(primaryAmountCents);
-    if (splits[0]?.amount !== next) {
+    if (splitsRef.current[0]?.amount !== next) {
       patch({
-        splits: splits.map((s, i) => (i === 0 ? { ...s, amount: next } : s)),
+        splits: splitsRef.current.map((s, i) => (i === 0 ? { ...s, amount: next } : s)),
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,12 +119,12 @@ export function BatchSplitsFields({ value, onChange, people }: BatchSplitsFields
       isFirstTotalRender.current = false;
       return;
     }
-    if (splits.length <= 1) return;
-    const peopleCount = splits.length;
+    if (splitsRef.current.length <= 1) return;
+    const peopleCount = splitsRef.current.length;
     const share = Math.floor(totalCents / peopleCount);
     const shareStr = centsToAmountString(share);
     patch({
-      splits: splits.map((s, i) => (i === 0 ? s : { ...s, amount: shareStr })),
+      splits: splitsRef.current.map((s, i) => (i === 0 ? s : { ...s, amount: shareStr })),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalCents]);
@@ -120,9 +134,9 @@ export function BatchSplitsFields({ value, onChange, people }: BatchSplitsFields
     const maxCents = Math.max(totalCents - 1, 0);
     if (secondaryCentsList[0] > maxCents) {
       const clamped = centsToAmountString(maxCents);
-      if (splits[1]?.amount !== clamped) {
+      if (splitsRef.current[1]?.amount !== clamped) {
         patch({
-          splits: splits.map((s, i) => (i === 1 ? { ...s, amount: clamped } : s)),
+          splits: splitsRef.current.map((s, i) => (i === 1 ? { ...s, amount: clamped } : s)),
         });
       }
     }

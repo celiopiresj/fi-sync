@@ -36,3 +36,12 @@ export function parseAmountLoose(value: string): number | null {
 export function centsToAmountString(cents: number): string {
   return (cents / 100).toFixed(2).replace(".", ",");
 }
+
+// A split part without a person (e.g. "Adicionar pessoa" tapped but no
+// one picked) — the server's splitSchema rejects it, so every batch row
+// editor blocks it before the row can be queued/posted.
+export function hasSplitWithoutPerson(
+  splits: readonly { personId: string }[],
+): boolean {
+  return splits.some((split) => !split.personId);
+}

@@ -5,26 +5,28 @@ import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  DATE_ONLY_FORMAT_OPTIONS,
-  parseLocalCalendarDate,
-  todayCalendarDate,
-} from "@/lib/date";
+import { DATE_ONLY_FORMAT_OPTIONS, parseLocalCalendarDate } from "@/lib/date";
 import { formatPersonName } from "@/lib/format-person-name";
-import {
-  evaluateExpression,
-  isCompoundExpression,
-} from "@/lib/math/safe-expression";
 import { PencilSimpleIcon, SpinnerIcon, TrashIcon } from "@phosphor-icons/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import {
-  emptyCreditBatchRow,
   installmentAmountModeValues,
   transactionTypeValues,
   type CreditBatchRowFormValues,
 } from "../../_schema/schema";
-import { useCreditInvoicePreview } from "../../_hooks/use-credit-invoice-preview";
+import { useCreditRowInstallments } from "../../_hooks/use-credit-row-installments";
+import { hasSplitWithoutPerson, resolveAmount } from "../../_lib/batch-amounts";
+import {
+  activeCardsFor,
+  applyCreditRowPatch,
+  filterCategoriesForRowType,
+  hasCreditSplitsMismatch,
+  installmentCountOf,
+  makeEmptyCreditBatchRow,
+  missingCreditRowFieldKey,
+  normalizeCreditRowAmount,
+} from "../../_lib/credit-batch-rows";
 import type {
   AccountOption,
   CategoryOption,
@@ -35,29 +37,6 @@ import { BatchSplitsFields } from "./batch-splits-fields";
 import { ChipSelect, DateChipSelect } from "./chip-select";
 import { CreatePersonInline } from "./create-person-inline";
 import { PastInstallmentsDialog } from "./past-installments-dialog";
-
-// A fresh row defaulting to today, `defaultPersonId`, and `defaultAccountId`
-// — same reasoning as debit's own makeEmptyRow in batch-transaction-table.tsx.
-function makeEmptyRow(
-  defaultPersonId: string | null,
-  defaultAccountId: string | null,
-): CreditBatchRowFormValues {
-  return {
-    ...emptyCreditBatchRow,
-    date: todayCalendarDate(),
-    personId: defaultPersonId ?? "",
-    accountId: defaultAccountId ?? "",
-  };
-}
-
-// Resolves the draft's typed amount (comma/period decimals, or an
-// expression like "120+35") to a plain positive number, or null if it
-// isn't one yet — identical to debit's own resolveAmount.
-function resolveAmount(raw: string): number | null {
-  const evaluated = isCompoundExpression(raw) ? evaluateExpression(raw) : null;
-  const parsed = evaluated ?? (raw ? Number(raw.replace(",", ".")) : NaN);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
 
 type CreditBatchTransactionTableProps = {
   accounts: AccountOption[];
@@ -84,7 +63,7 @@ export function CreditBatchTransactionTable({
   const format = useFormatter();
 
   const [draft, setDraft] = useState<CreditBatchRowFormValues>(() =>
-    makeEmptyRow(defaultPersonId, defaultAccountId),
+    makeEmptyCreditBatchRow(defaultPersonId, defaultAccountId),
   );
   const [draftError, setDraftError] = useState<string | null>(null);
   // Index into `queue` while editing an existing item (pencil icon) —
@@ -106,9 +85,7 @@ export function CreditBatchTransactionTable({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedAccount = accounts.find((account) => account.id === draft.accountId);
-  const activeCards = (selectedAccount?.cards ?? []).filter(
-    (card) => card.status === "ACTIVE" || card.id === draft.cardId,
-  );
+  const activeCards = activeCardsFor(selectedAccount, draft.cardId);
 
   // Same "titular defaults in" behavior as credit-transaction-form.tsx's
   // own effect (see its comment) — the Portador chip below only shows up
@@ -127,75 +104,23 @@ export function CreditBatchTransactionTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft.accountId]);
 
-  // Only categories matching the draft row's own type — same rule the
-  // single-transaction forms' pickers follow.
-  const categoryType = draft.type === "income" ? "INCOME" : "EXPENSE";
-  const filteredCategories = categories.filter(
-    (category) => category.type === categoryType || category.type === "LOAN",
-  );
+  const filteredCategories = filterCategoriesForRowType(categories, draft.type);
 
   // Same "cai na fatura que fecha em X" (+ "na fatura atual seria a
-  // parcela N de M") preview as credit-transaction-form.tsx's own — a
-  // batch row backdating an installment purchase needs the same context
-  // for where it actually lands, not just the typed installment count.
-  const installmentCount = Number(draft.installments || "1");
-  const { invoicePreview, installmentCyclesQuery, currentInvoiceCycle } =
-    useCreditInvoicePreview(
-      "batch",
-      draft.accountId,
-      draft.date,
-      installmentCount,
-    );
-  const currentInstallmentIndex = currentInvoiceCycle
-    ? (installmentCyclesQuery.data?.findIndex(
-        (cycle) =>
-          new Date(cycle.closingDate).getTime() ===
-          new Date(currentInvoiceCycle.closingDate).getTime(),
-      ) ?? -1)
-    : -1;
-  const currentInstallmentNumber =
-    currentInstallmentIndex >= 0 ? currentInstallmentIndex + 1 : null;
-
-  // Feeds the past-due-installments check in handleAddOrSave below — same
-  // "only the ones still ahead count as upcoming" rule as
-  // credit-transaction-form.tsx's own (see its matching comment). A batch
-  // row is always a fresh create (never editing an existing installment
-  // 1), so unlike the single form there's no slice(1) offset needed here.
-  const firstNewInstallmentCycle = installmentCyclesQuery.data?.[0];
-  const upcomingInstallmentsCount =
-    installmentCyclesQuery.data?.filter(
-      (cycle) => new Date(cycle.dueDate) >= new Date(todayCalendarDate()),
-    ).length ?? 0;
-  // handleAddOrSave's past-due check only runs when
-  // firstNewInstallmentCycle is already resolved — clicking "Adicionar"
-  // before this query settles would silently skip straight past that
-  // check instead of waiting for it, committing the row as if it had
-  // none of its installments already due. Disables the button for
-  // exactly that window.
-  const isCalculatingInstallments =
-    installmentCount > 1 &&
-    (installmentCyclesQuery.isFetching || !installmentCyclesQuery.data);
+  // parcela N de M") preview and past-due check as
+  // credit-transaction-form.tsx's own.
+  const installmentCount = installmentCountOf(draft);
+  const {
+    invoicePreview,
+    currentInstallmentNumber,
+    firstNewInstallmentCycle,
+    upcomingInstallmentsCount,
+    firstInstallmentPastDue,
+    isCalculatingInstallments,
+  } = useCreditRowInstallments(draft.accountId, draft.date, installmentCount);
 
   function patchDraft(patch: Partial<CreditBatchRowFormValues>) {
-    setDraft((current) => {
-      const next = { ...current, ...patch };
-      // The card picker's options depend on which account is selected —
-      // switching accounts mid-draft drops a cardId that no longer
-      // belongs to the new account, same as the single form's own
-      // selectedAccount-scoped card list.
-      if (patch.accountId !== undefined && patch.accountId !== current.accountId) {
-        next.cardId = "";
-      }
-      // The category picker is scoped to the row's own type (see
-      // filteredCategories above) — switching type drops a categoryId
-      // that no longer matches.
-      if (patch.type !== undefined && patch.type !== current.type) {
-        const nextCategoryType = patch.type === "income" ? "INCOME" : "EXPENSE";
-        const category = categories.find((c) => c.id === current.categoryId);
-        if (category && category.type !== nextCategoryType && category.type !== "LOAN") next.categoryId = "";
-      }
-      return next;
-    });
+    setDraft((current) => applyCreditRowPatch(current, patch, categories));
   }
 
   // Actually commits a resolved snapshot to the queue — shared by the
@@ -219,58 +144,29 @@ export function CreditBatchTransactionTable({
   }
 
   function handleAddOrSave() {
-    const resolved = resolveAmount(draft.amount);
-    const missingLabel = !draft.description.trim()
-      ? t("fields.description.label")
-      : resolved === null
-        ? t("fields.amount.label")
-        : !draft.date
-          ? t("fields.date.label")
-          : !draft.accountId
-            ? t("fields.card.label")
-            : !draft.cardId
-              ? t("fields.card.holderLabel")
-              : !draft.categoryId
-                ? t("fields.category.label")
-                : !draft.personId
-                  ? t("fields.person.label")
-                  : null;
-
-    if (missingLabel || resolved === null) {
-      setDraftError(t("batch.missingField", { field: missingLabel ?? "" }));
+    const missingKey = missingCreditRowFieldKey(draft);
+    if (missingKey) {
+      setDraftError(t("batch.missingField", { field: t(missingKey) }));
       return;
     }
-    // Same splits-sum-matches-amount rule as the debit batch: the split
-    // amounts add up to the typed value (the whole purchase in "total"
-    // mode, one installment in "perInstallment" mode).
-    if (draft.splits.length > 0) {
-      const splitsTotal = draft.splits.reduce(
-        (sum, split) => sum + (Number(split.amount.replace(",", ".")) || 0),
-        0,
-      );
-      if (Math.abs(splitsTotal - resolved) > 0.01) {
-        setDraftError(t("splits.mismatch"));
-        return;
-      }
+    if (hasSplitWithoutPerson(draft.splits)) {
+      setDraftError(t("splits.missingPerson"));
+      return;
+    }
+    if (hasCreditSplitsMismatch(draft)) {
+      setDraftError(t("splits.mismatch"));
+      return;
     }
     setDraftError(null);
 
     // The queue stores a resolved, fixed snapshot — editing the draft's
     // chips afterward (building the next entry) never reaches back into
     // an already-queued item.
-    const snapshot: CreditBatchRowFormValues = {
-      ...draft,
-      amount: resolved.toFixed(2).replace(".", ","),
-    };
+    const snapshot = normalizeCreditRowAmount(draft);
 
     // Same check as credit-transaction-form.tsx's own onSubmit — asks
     // instead of silently backdating a pile of already-due installments.
-    const installmentCount = Number(snapshot.installments || "1");
-    if (
-      installmentCount > 1 &&
-      firstNewInstallmentCycle &&
-      new Date(firstNewInstallmentCycle.dueDate) < new Date(todayCalendarDate())
-    ) {
+    if (firstInstallmentPastDue) {
       setPastInstallmentsValue(snapshot);
       return;
     }

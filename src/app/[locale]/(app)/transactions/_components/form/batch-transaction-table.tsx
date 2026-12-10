@@ -15,7 +15,7 @@ import {
   emptyBatchRow,
   type BatchRowFormValues,
 } from "../../_schema/schema";
-import { parseAmountLoose, resolveAmount } from "../../_lib/batch-amounts";
+import { hasSplitWithoutPerson, parseAmountLoose, resolveAmount } from "../../_lib/batch-amounts";
 import { filterDebitBatchAccounts } from "../../_lib/batch-accounts";
 import type {
   AccountOption,
@@ -117,6 +117,10 @@ export function BatchTransactionTable({
       return;
     }
 
+    if (hasSplitWithoutPerson(draft.splits)) {
+      setDraftError(t("splits.missingPerson"));
+      return;
+    }
     // A row carrying splits is by definition one that was divided — the
     // toggle itself lives inside BatchRowFields now, so the check reads
     // off the row rather than off a separate flag here.

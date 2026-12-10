@@ -170,7 +170,8 @@
     "newPerson": "Cadastrar nova pessoa",
     "newPersonPlaceholder": "Nome da pessoa",
     "remove": "Remover pessoa",
-    "mismatch": "A soma da divisão precisa bater com o valor da transação"
+    "mismatch": "A soma da divisão precisa bater com o valor da transação",
+    "missingPerson": "Escolha a pessoa de cada parte da divisão"
   },
   "moreOptions": {
     "title": "Mais opções"
@@ -199,7 +200,7 @@
     },
     "batchOption": {
       "title": "Adicionar em lote",
-      "subtitle": "Várias linhas de uma vez, na mesma conta"
+      "subtitle": "Várias linhas de uma vez, na mesma conta ou cartão"
     },
     "importOption": {
       "title": "Importar fatura ou extrato",
@@ -208,6 +209,18 @@
     "transferOption": {
       "title": "Transferência",
       "subtitle": "Entre suas contas ou com uma pessoa"
+    },
+    "batchChoose": {
+      "title": "Adicionar em lote",
+      "subtitle": "Onde essas compras foram feitas?"
+    },
+    "debitBatchOption": {
+      "title": "Débito, Pix ou dinheiro",
+      "subtitle": "Várias linhas na mesma conta"
+    },
+    "creditBatchOption": {
+      "title": "Cartão de crédito",
+      "subtitle": "Várias compras no mesmo cartão, com parcelas"
     }
   },
   "batch": {
@@ -221,7 +234,11 @@
       "readyRows": "{count, plural, =0 {Nenhuma linha pronta} one {# linha pronta} other {# linhas prontas}}",
       "submitCount": "{count, plural, one {Criar # lançamento} other {Criar # lançamentos}}",
       "rowIncomplete": "Incompleta",
-      "empty": "Toque em \"Adicionar linha\" para começar"
+      "empty": "Toque em \"Adicionar linha\" para começar",
+      "creditTitle": "Lote no cartão",
+      "noCards": "Você ainda não tem um cartão de crédito ativo. Cadastre um cartão para lançar compras em lote.",
+      "back": "Voltar",
+      "pastInstallmentsTitle": "Parcelas já vencidas"
     },
     "add": "Adicionar",
     "saveChange": "Salvar alteração",
@@ -249,8 +266,11 @@
       "person": "Pessoa",
       "account": "Conta",
       "paymentMethod": "Pagamento",
-      "installments": "Parcelas"
-    }
+      "installments": "Parcelas",
+      "splits": "Divisão"
+    },
+    "invalidRowField": "A linha {row} tem um valor inválido: {field}",
+    "invalidRow": "A linha {row} tem dados inválidos. Revise e tente de novo."
   },
   "import": {
     "title": "Importar fatura ou extrato",

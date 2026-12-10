@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   ArrowsLeftRightIcon,
+  CaretLeftIcon,
   CaretRightIcon,
   CreditCardIcon,
   FileArrowUpIcon,
@@ -28,10 +29,19 @@ import { useQuickAddTransactionMutations } from "@/hooks/use-quick-add-transacti
 import { DebitTransactionForm } from "./debit-transaction-form";
 import { CreditTransactionForm } from "./credit-transaction-form";
 import { BatchTransactionMobile } from "./batch-transaction-mobile";
+import { CreditBatchTransactionMobile } from "./credit-batch-transaction-mobile";
 import { ImportStatementScreen } from "../import/import-statement-screen";
 import { TransferForm } from "./transfer-form";
 
-type Step = "choose" | "debit" | "credit" | "transfer" | "batch" | "import";
+type Step =
+  | "choose"
+  | "debit"
+  | "credit"
+  | "transfer"
+  | "batchChoose"
+  | "batch"
+  | "creditBatch"
+  | "import";
 
 type AddTransactionDrawerProps = {
   open: boolean;
@@ -68,7 +78,7 @@ export function AddTransactionDrawer({ open, onOpenChange }: AddTransactionDrawe
 
   // Everything past the chooser is a full-screen page rather than a
   // sheet — see the DrawerContent className below.
-  const isFormStep = step !== "choose";
+  const isFormStep = step !== "choose" && step !== "batchChoose";
 
   return (
     <Drawer
@@ -175,7 +185,7 @@ export function AddTransactionDrawer({ open, onOpenChange }: AddTransactionDrawe
               </button>
               <button
                 type="button"
-                onClick={() => setStep("batch")}
+                onClick={() => setStep("batchChoose")}
                 className="flex items-center gap-3 rounded-lg border border-border p-3.5 text-left"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -212,6 +222,89 @@ export function AddTransactionDrawer({ open, onOpenChange }: AddTransactionDrawe
             </div>
           </>
         )}
+
+        {/* "Adicionar em lote" asks where the purchases were made before
+            going full screen: the debit and credit-card batches are
+            different row shapes (payment method vs. card, installments
+            and invoice preview), so each gets its own screen rather than
+            a toggle inside one. Stays a bottom sheet like the chooser. */}
+        {step === "batchChoose" && (
+          <>
+            <DrawerHeader>
+              <DrawerTitle>{t("quickAdd.batchChoose.title")}</DrawerTitle>
+              <DrawerDescription>{t("quickAdd.batchChoose.subtitle")}</DrawerDescription>
+            </DrawerHeader>
+            <div className="flex flex-col gap-2 px-4 pb-6">
+              <button
+                type="button"
+                onClick={() => setStep("batch")}
+                className="flex items-center gap-3 rounded-lg border border-border p-3.5 text-left"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-positive/10 text-positive">
+                  <ArrowsLeftRightIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-medium">
+                    {t("quickAdd.debitBatchOption.title")}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {t("quickAdd.debitBatchOption.subtitle")}
+                  </span>
+                </div>
+                <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep("creditBatch")}
+                className="flex items-center gap-3 rounded-lg border border-border p-3.5 text-left"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                  <CreditCardIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-medium">
+                    {t("quickAdd.creditBatchOption.title")}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {t("quickAdd.creditBatchOption.subtitle")}
+                  </span>
+                </div>
+                <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="self-start"
+                onClick={() => setStep("choose")}
+              >
+                <CaretLeftIcon aria-hidden="true" />
+                {t("batch.mobile.back")}
+              </Button>
+            </div>
+          </>
+        )}
+
+        {step === "creditBatch" &&
+          (isLoading || !options ? (
+            <div className="flex flex-1 items-center justify-center">
+              <SpinnerIcon className="size-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            // Same "renders its own header and sticky footer" arrangement
+            // as the debit batch below, and the same toast/close +
+            // invalidation on success (submitCreditBatch invalidates the
+            // same query set as submitBatch).
+            <CreditBatchTransactionMobile
+              accounts={options.accounts}
+              categories={options.categories}
+              people={options.people}
+              defaultPersonId={options.defaultPersonId}
+              defaultAccountId={options.defaultCreditAccountId ?? null}
+              onSubmit={submitCreditBatch}
+              onSuccess={handleBatchSuccess}
+              onBack={() => setStep("batchChoose")}
+            />
+          ))}
 
         {step === "batch" &&
           (isLoading || !options ? (

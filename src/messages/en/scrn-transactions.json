@@ -170,7 +170,8 @@
     "newPerson": "Register new person",
     "newPersonPlaceholder": "Person's name",
     "remove": "Remove person",
-    "mismatch": "The split total must match the transaction amount"
+    "mismatch": "The split total must match the transaction amount",
+    "missingPerson": "Pick the person for each part of the split"
   },
   "moreOptions": {
     "title": "More options"
@@ -199,7 +200,7 @@
     },
     "batchOption": {
       "title": "Batch entry",
-      "subtitle": "Several rows at once, on the same account"
+      "subtitle": "Several rows at once, on the same account or card"
     },
     "importOption": {
       "title": "Import statement or invoice",
@@ -208,6 +209,18 @@
     "transferOption": {
       "title": "Transfer",
       "subtitle": "Between your accounts or with a person"
+    },
+    "batchChoose": {
+      "title": "Batch entry",
+      "subtitle": "Where were these purchases made?"
+    },
+    "debitBatchOption": {
+      "title": "Debit, Pix or cash",
+      "subtitle": "Several rows on the same account"
+    },
+    "creditBatchOption": {
+      "title": "Credit card",
+      "subtitle": "Several purchases on the same card, with installments"
     }
   },
   "batch": {
@@ -221,7 +234,11 @@
       "readyRows": "{count, plural, =0 {No rows ready} one {# row ready} other {# rows ready}}",
       "submitCount": "{count, plural, one {Create # transaction} other {Create # transactions}}",
       "rowIncomplete": "Incomplete",
-      "empty": "Tap \"Add row\" to get started"
+      "empty": "Tap \"Add row\" to get started",
+      "creditTitle": "Card batch",
+      "noCards": "You don't have an active credit card yet. Add a card to enter purchases in batch.",
+      "back": "Back",
+      "pastInstallmentsTitle": "Installments already due"
     },
     "add": "Add",
     "saveChange": "Save change",
@@ -249,8 +266,11 @@
       "person": "Person",
       "account": "Account",
       "paymentMethod": "Payment",
-      "installments": "Installments"
-    }
+      "installments": "Installments",
+      "splits": "Split"
+    },
+    "invalidRowField": "Row {row} has an invalid value: {field}",
+    "invalidRow": "Row {row} has invalid data. Review it and try again."
   },
   "import": {
     "title": "Import statement or invoice",
