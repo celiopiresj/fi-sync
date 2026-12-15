@@ -33,6 +33,8 @@ export function ReviewSheet({
     row && row.amount !== null
       ? {
           matches: [],
+          candidates: [],
+          linkWindowDays: 0,
           categories,
           people,
           defaultPersonId,

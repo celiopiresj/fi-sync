@@ -46,7 +46,7 @@
       "OTHER": "Outro"
     },
     "invoice": { "label": "Cai na fatura que fecha em {closingDate} e vence em {dueDate}" },
-    "existing": { "label": "Lançamento já cadastrado com mesma data e valor", "placeholder": "Selecione para vincular" }
+    "existing": { "label": "Lançamento já cadastrado", "placeholder": "Selecione para vincular", "description": "Se você já lançou isto antes, escolha o lançamento desta conta, mesmo com data ou valor diferente (até {days} dias antes ou depois). Ele fica como está: só o vínculo com o banco é gravado." }
   },
   "splits": {
     "toggleLabel": "Dividir com outras pessoas",
@@ -101,6 +101,6 @@
     "payment": { "title": "Pagamento de fatura", "description": "Registre o pagamento pela tela de faturas ou vincule ao pagamento já cadastrado." },
     "currency": { "title": "Moeda não suportada", "description": "Esta integração inicial importa somente valores em reais, sem conversão de moeda." },
     "invoice": { "title": "Confira a fatura", "description": "Informe fechamento e vencimento válidos para a fatura de destino." },
-    "busy": { "title": "Importação em andamento", "description": "Aguarde um instante e tente novamente." }
+    "busy": { "title": "Importação em andamento", "description": "Aguarde um instante e tente novamente." }, "linkUnavailable": { "title": "Não foi possível vincular", "description": "Esse lançamento já está vinculado ou ficou fora do período permitido. Escolha outro." }
   }
 }

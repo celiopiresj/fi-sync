@@ -7,7 +7,7 @@ import { savePluggyConnection } from "../src/lib/open-finance/connections";
 import { POST as pluggyWebhook } from "../src/app/api/open-finance/pluggy/route";
 import { pluggyWebhookSecret, WEBHOOK_HEADER } from "../src/lib/open-finance/widget";
 import { processReviewedTransaction } from "../src/lib/open-finance/process";
-import { findExistingMatches } from "../src/lib/open-finance/existing";
+import { findExistingMatches, findManualLinkCandidates } from "../src/lib/open-finance/existing";
 import { OpenFinanceError, type PluggyTransaction, type ProcessValues } from "../src/lib/open-finance/schema";
 import { clearSourceMapping, saveSourceMapping } from "../src/lib/open-finance/mapping";
 
@@ -158,6 +158,27 @@ async function main() {
         edits: { ...value.edits, description: "Pending fixture", amount: "7,25", date: "2026-10-29", splits: [] },
       });
       assert.equal((await tx.transaction.findFirstOrThrow({ where: { userId, description: "Pending fixture" } })).status, "PENDING");
+      // Manual link: a transaction typed with another date and amount is
+      // offered, linked as it is, and can't be linked a second time.
+      const typed = await tx.transaction.create({ data: { userId, accountId: account.id, description: "Typed on purchase date", amount: "-19.00", date: parseCalendarDate("2026-10-27") } });
+      const farAway = await tx.transaction.create({ data: { userId, accountId: account.id, description: "Far away fixture", amount: "-19.50", date: parseCalendarDate("2026-06-01") } });
+      const matchValue = (row: PluggyTransaction, existingTransactionId: string, expectedAmount: string): ProcessValues => ({
+        sourceId: source.id, transactionId: row.id, mode: "match", existingTransactionId, expectedAmount,
+        expectedDate: row.date, expectedDescription: row.description, expectedDestination: value.expectedDestination,
+      });
+      const manualRow = { ...bankRow, id: randomUUID(), providerId: "manual-link", amount: -19.5 };
+      const offeredByHand = await findManualLinkCandidates(userId, account.id, parseCalendarDate("2026-10-28"), "-19.50", tx);
+      assert.ok(offeredByHand.some((entry) => entry.id === typed.id));
+      assert.ok(!offeredByHand.some((entry) => entry.id === farAway.id));
+      await assert.rejects(processReviewedTransaction(tx, userId, manualRow, mapping, matchValue(manualRow, farAway.id, "-19.50")), (error) => error instanceof OpenFinanceError && error.code === "linkUnavailable");
+      await processReviewedTransaction(tx, userId, manualRow, mapping, matchValue(manualRow, typed.id, "-19.50"));
+      assert.equal((await tx.openFinanceImport.findUniqueOrThrow({ where: { sourceId_externalKey: { sourceId: source.id, externalKey: "bank:manual-link" } } })).transactionId, typed.id);
+      const keptAsTyped = await tx.transaction.findUniqueOrThrow({ where: { id: typed.id } });
+      assert.equal(keptAsTyped.amount.toFixed(2), "-19.00");
+      assert.equal(dateOnlyKey(keptAsTyped.date), "2026-10-27");
+      const secondRow = { ...manualRow, id: randomUUID(), providerId: "manual-link-again" };
+      await assert.rejects(processReviewedTransaction(tx, userId, secondRow, mapping, matchValue(secondRow, typed.id, "-19.50")), (error) => error instanceof OpenFinanceError && error.code === "linkUnavailable");
+      assert.ok(!(await findManualLinkCandidates(userId, account.id, parseCalendarDate("2026-10-28"), "-19.50", tx)).some((entry) => entry.id === typed.id));
       const creditAccount = await tx.account.create({ data: { userId, name: "Credit review fixture", type: "CREDIT_CARD", creditCardDetails: { create: { limit: "1000", closingDay: 10, dueDay: 20 } } } });
       const card = await tx.card.create({ data: { accountId: creditAccount.id, name: "Review card" } });
       const creditSource = await tx.openFinanceSource.create({ data: {
@@ -165,7 +186,7 @@ async function main() {
       } });
       const creditRow = { ...bankRow, id: randomUUID(), accountId: creditSource.externalAccountId, providerId: "reviewed-card", amount: 19.99 };
       const creditMapping = { accountId: creditAccount.id, cardId: card.id, fromDate: "2026-10-01" };
-      const creditValue = { ...value, sourceId: creditSource.id, transactionId: creditRow.id, edits: { ...value.edits, date: "2026-11-05", paymentMethod: "" as const }, expectedDestination: { accountId: creditAccount.id, cardId: card.id, fromDate: "2026-10-01" } };
+      const creditValue = { ...value, sourceId: creditSource.id, transactionId: creditRow.id, edits: { ...value.edits, date: "2026-11-05", paymentMethod: "" as const }, expectedDestination: { accountId: creditAccount.id, cardId: card.id, fromDate: "2026-10-01" } };
       await processReviewedTransaction(tx, userId, creditRow, creditMapping, creditValue);
       const cardTransaction = await tx.transaction.findFirstOrThrow({ where: { userId, accountId: creditAccount.id }, include: { transactionInvoice: { include: { invoice: true } }, transactionCard: true } });
       assert.equal(dateOnlyKey(cardTransaction.date), "2026-11-05");

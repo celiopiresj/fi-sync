@@ -165,9 +165,16 @@ confirmá-lo.
 - Fechar a revisão descarta as edições ainda não salvas. Um erro mantém
   o formulário aberto; vincular ou ignorar não depende de preencher os
   campos usados exclusivamente para criar um lançamento novo.
-- **Vincular ao existente** registra que um lançamento de mesma conta,
-  data e valor já existe. As categorias, divisões por pessoa e demais
-  informações do lançamento existente são preservadas.
+- **Vincular ao existente** registra que o lançamento do banco já está
+  cadastrado no fi-sync. A lista mostra primeiro os lançamentos de mesma
+  conta, data e valor; depois, para escolher à mão, os lançamentos da conta
+  de destino ainda não vinculados a nenhuma importação, até 45 dias antes ou
+  depois da data do banco (mesmo valor primeiro, depois as datas mais
+  próximas), cada um com sua data e valor. O lançamento escolhido fica como
+  está: descrição, data, valor, categoria e divisões por pessoa são
+  preservados, e só o recibo de importação é gravado. O servidor recusa um
+  lançamento já vinculado, fora desse período, de outra conta ou de saldo
+  inicial.
 - **Ignorar lançamento** registra sua decisão sem criar uma transação.
 - Registros processados deixam de aparecer. Os comprovantes da importação
   permanecem mesmo que a transação local seja apagada depois.

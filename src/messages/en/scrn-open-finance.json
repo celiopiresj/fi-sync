@@ -46,7 +46,7 @@
       "OTHER": "Other"
     },
     "invoice": { "label": "Lands on the invoice closing {closingDate} and due {dueDate}" },
-    "existing": { "label": "Existing transaction with the same date and amount", "placeholder": "Select a transaction to link" }
+    "existing": { "label": "Existing transaction", "placeholder": "Select a transaction to link", "description": "If you already recorded this, pick the transaction from this account, even with a different date or amount (up to {days} days before or after). It stays as it is: only the link to the bank is saved." }
   },
   "splits": {
     "toggleLabel": "Split with other people",
@@ -101,6 +101,6 @@
     "payment": { "title": "Invoice payment", "description": "Register the payment on the invoices screen or link an existing payment." },
     "currency": { "title": "Unsupported currency", "description": "This initial integration only imports amounts in Brazilian reais, without currency conversion." },
     "invoice": { "title": "Check the invoice", "description": "Provide valid closing and due dates for the destination invoice." },
-    "busy": { "title": "Import in progress", "description": "Wait a moment and try again." }
+    "busy": { "title": "Import in progress", "description": "Wait a moment and try again." }, "linkUnavailable": { "title": "Could not link", "description": "That transaction is already linked or is outside the allowed period. Pick another one." }
   }
 }

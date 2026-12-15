@@ -27,6 +27,9 @@ const props: ReviewFormProps = {
     amount: row.amount,
     date: row.date,
     matches: [],
+    // A transaction entered by hand with another date: offered for manual linking.
+    candidates: [{ id: "manual-2", description: "Manual entry on purchase date", date: "2026-10-27", amount: "-19.99" }],
+    linkWindowDays: 45,
     categories: [{ id: "cat-1", name: "Alimentação", type: "EXPENSE" }],
     people: [
       { id: "person-1", name: "Eu", isSelf: true },
@@ -97,6 +100,9 @@ assert.ok(html.includes(messages.dialog.create.original));
 assert.ok(html.includes("Bank fixture original"));
 assert.ok(html.includes('value="19,99"'));
 assert.ok(html.includes('value="2026-10-28"'));
+// The review offers linking to an existing transaction even without an exact match.
+assert.ok(html.includes(messages.fields.existing.label));
+assert.ok(html.includes("até 45 dias antes ou depois"));
 assert.ok(html.includes('role="checkbox"'));
 assert.ok(!html.includes("MISSING_MESSAGE"));
 assert.ok(html.includes(messages.tabs.manage));

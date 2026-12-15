@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import { parseCalendarDate } from "@/lib/date";
 import { makeErrorMap } from "@/lib/zod/zod-error-map";
+import { linkOptions } from "../_lib/existing";
 import { centsToAmountString, parseAmountLoose, toCents } from "../_lib/split-math";
 import {
   refineReviewForm,
@@ -20,6 +22,7 @@ import type { ReviewFormProps } from "../_types/types";
 export function useReviewForm(props: ReviewFormProps) {
   const t = useTranslations("scrn-open-finance");
   const tValidation = useTranslations("common.validation");
+  const formatter = useFormatter();
   const { process, createPerson } = useOpenFinanceMutations();
 
   // Keep the bank snapshot the user opened the sheet with so background
@@ -29,12 +32,20 @@ export function useReviewForm(props: ReviewFormProps) {
   const [draft, setDraft] = useState<ReviewFormValues>(() =>
     reviewEditDefaults({ ...props, review }),
   );
-  const [prevServerMatchesCount, setPrevServerMatchesCount] = useState(
-    props.review.matches.length,
-  );
-  if (props.review.matches.length !== prevServerMatchesCount) {
-    setPrevServerMatchesCount(props.review.matches.length);
-    setReview((current) => ({ ...current, matches: props.review.matches }));
+  // The sheet opens with a fallback review (no link options); the existing
+  // transactions it may be linked to arrive with the server review.
+  const serverLinks = [...props.review.matches, ...props.review.candidates]
+    .map((entry) => entry.id)
+    .join(",");
+  const [prevServerLinks, setPrevServerLinks] = useState(serverLinks);
+  if (serverLinks !== prevServerLinks) {
+    setPrevServerLinks(serverLinks);
+    setReview((current) => ({
+      ...current,
+      matches: props.review.matches,
+      candidates: props.review.candidates,
+      linkWindowDays: props.review.linkWindowDays,
+    }));
   }
   const invoicePreview = useOpenFinanceInvoicePreview(
     props.source.id,
@@ -58,6 +69,11 @@ export function useReviewForm(props: ReviewFormProps) {
   const [isTouched, setIsTouched] = useState(false);
 
   const original = reviewDefaults({ ...props, review });
+  const existingOptions = linkOptions(
+    review,
+    (date) => formatter.dateTime(parseCalendarDate(date), { dateStyle: "short" }),
+    (amount) => formatter.number(Number(amount), { style: "currency", currency: "BRL" }),
+  );
 
   const parsedAmount = parseAmountLoose(draft.amount);
   const totalCents = toCents(parsedAmount);
@@ -327,6 +343,7 @@ export function useReviewForm(props: ReviewFormProps) {
     process,
     decide,
     review,
+    existingOptions,
     invoice,
   };
 }

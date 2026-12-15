@@ -5,6 +5,7 @@ import { resolveInvoiceForDate } from "@/lib/invoice-resolution";
 import { isCardPayment, normalizedAmount, transactionKey } from "@/lib/open-finance/normalize";
 import { OpenFinanceError, type PluggyTransaction, type ProcessValues } from "@/lib/open-finance/schema";
 import { reviewedTransaction } from "@/lib/open-finance/review";
+import { manualLinkRange } from "@/lib/open-finance/existing";
 import type { SourceMapping } from "@/lib/open-finance/types";
 
 // The caller supplies a freshly fetched provider row, never a client row,
@@ -28,10 +29,20 @@ export async function processReviewedTransaction(tx: Prisma.TransactionClient, u
   }
   let transactionId: string | null = null;
   if (value.mode === "match") {
-    const existing = await tx.transaction.findFirst({ where: {
-      id: value.existingTransactionId, userId, accountId: source.accountId, amount, date,
-    } });
+    await tx.$queryRaw`SELECT "id" FROM "Transaction" WHERE "id" = ${value.existingTransactionId} FOR UPDATE`;
+    const existing = await tx.transaction.findFirst({
+      where: { id: value.existingTransactionId, userId, accountId: source.accountId },
+      select: { id: true, date: true, amount: true, isInitialBalance: true, _count: { select: { openFinanceImports: true } } },
+    });
     if (!existing) throw new OpenFinanceError("invalid");
+    // A transaction picked by hand (different date or amount) is linked as
+    // it is: it must be near the bank date and not linked to anything yet.
+    const exact = dateOnlyKey(existing.date) === dateOnlyKey(date) && existing.amount.toFixed(2) === amount;
+    if (!exact) {
+      const range = manualLinkRange(date);
+      if (existing.isInitialBalance || existing._count.openFinanceImports > 0 ||
+        existing.date < range.gte || existing.date > range.lte) throw new OpenFinanceError("linkUnavailable");
+    }
     transactionId = existing.id;
   } else if (value.mode === "create") {
     if (isCardPayment(row, source.type)) throw new OpenFinanceError("payment");

@@ -52,6 +52,7 @@ export function ReviewForm(props: ReviewFormProps) {
     process,
     decide,
     review,
+    existingOptions,
     invoice,
   } = useReviewForm(props);
 
@@ -442,10 +443,15 @@ export function ReviewForm(props: ReviewFormProps) {
           </div>
         </fieldset>
       </form>
-      {review.matches.length > 0 && (
+      {existingOptions.length > 0 && (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-warning">
-            {t("errors.duplicate.description")}
+          {review.matches.length > 0 && (
+            <p className="text-sm text-warning">
+              {t("errors.duplicate.description")}
+            </p>
+          )}
+          <p className="text-sm text-muted-foreground">
+            {t("fields.existing.description", { days: review.linkWindowDays })}
           </p>
           <ItemGroup className="gap-0 divide-y rounded-md border border-border">
             <PickerRow
@@ -454,10 +460,7 @@ export function ReviewForm(props: ReviewFormProps) {
               value={draft.existingTransactionId}
               onChange={(value) => updateField("existingTransactionId", value)}
               disabled={process.isPending}
-              options={review.matches.map((match) => ({
-                value: match.id,
-                label: match.description,
-              }))}
+              options={existingOptions}
             />
           </ItemGroup>
           <Button

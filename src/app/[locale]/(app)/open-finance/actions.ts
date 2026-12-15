@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { dateOnlyKey, parseCalendarDate, todayCalendarDate } from "@/lib/date";
 import { importMonths, monthRange } from "@/lib/open-finance/months";
-import { findExistingMatches } from "@/lib/open-finance/existing";
+import { findExistingMatches, findManualLinkCandidates, MANUAL_LINK_WINDOW_DAYS } from "@/lib/open-finance/existing";
 import { formatPersonName } from "@/lib/format-person-name";
 import { invoiceDatesFor } from "@/lib/open-finance/invoice";
 import { requireOpenFinanceOwner } from "@/lib/open-finance/auth";
@@ -206,11 +206,12 @@ export async function getOpenFinanceReview(input: unknown) {
     const parsed = reviewRequestSchema.safeParse(input);
     if (!parsed.success) throw new OpenFinanceError("invalid");
     const { source, row, amount, date } = await readTransaction(userId, parsed.data.sourceId, parsed.data.transactionId);
-    const [matches, categories, people] = await Promise.all([
+    const [matches, candidates, categories, people] = await Promise.all([
       prisma.transaction.findMany({
         where: { userId, accountId: source.accountId!, date, amount },
         select: { id: true, description: true }, take: 30,
       }),
+      findManualLinkCandidates(userId, source.accountId!, date, amount),
       prisma.category.findMany({
         where: { OR: [{ userId }, { userId: null }], type: { in: ["EXPENSE", "INCOME"] } },
         select: { id: true, name: true, type: true }, orderBy: { name: "asc" },
@@ -227,7 +228,7 @@ export async function getOpenFinanceReview(input: unknown) {
       : null;
     const metadata = row.creditCardMetadata;
     return { error: null, data: {
-      matches, categories, people, defaultPersonId,
+      matches, candidates, linkWindowDays: MANUAL_LINK_WINDOW_DAYS, categories, people, defaultPersonId,
       paymentMethod: inferPaymentMethod(row, source.type),
       destination: source.account!.name,
       cardName: source.card?.name ?? "",
