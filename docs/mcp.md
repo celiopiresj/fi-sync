@@ -38,8 +38,12 @@ altera os próprios dados.
 - **Nome e ícone:** o `initialize` devolve `title`, `websiteUrl` e
   `icons` (os PNGs de 192 e 512 px do PWA, em URLs absolutas da origem de
   `MCP_RESOURCE_URL`). Clientes que usam o favicon do domínio encontram
-  `/favicon.ico` (`src/app/favicon.ico/route.ts`, PNG de 64 px). Os
+  `/favicon.ico` (`src/app/favicon.ico/route.ts`, ICO de verdade com o PNG
+  de 48 px dentro, `image/x-icon`) e `/apple-touch-icon.png` (180 px). Os
   caminhos com extensão ficam fora do `proxy.ts`, então não exigem login.
+  O Gemini pode usar o serviço de favicons do Google, que só conhece
+  domínios já rastreados pelo Google; nesse caso o ícone demora a aparecer
+  e o conector precisa ser removido e adicionado de novo.
 
 ## Ferramentas
 
