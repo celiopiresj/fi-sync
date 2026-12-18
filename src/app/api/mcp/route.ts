@@ -2,6 +2,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { withMcpAuth } from "@neon/oauth/mcp/next";
 import { runAsUser } from "@/lib/auth/acting-user";
 import { getMcpAuth } from "@/lib/mcp/auth";
+import { getMcpIconDataUri } from "@/lib/mcp/icon";
 import { createFiSyncMcpServer } from "@/lib/mcp/server";
 
 // The fi-sync MCP server (Streamable HTTP, stateless). Every request
@@ -38,7 +39,7 @@ async function handle(request: Request): Promise<Response> {
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    const server = createFiSyncMcpServer(mcpPublicOrigin(request));
+    const server = createFiSyncMcpServer(mcpPublicOrigin(request), await getMcpIconDataUri());
     await server.connect(transport);
     return runAsUser(result.sub, () =>
       transport.handleRequest(authedRequest, { authInfo: auth.toAuthInfo(result) }),

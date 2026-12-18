@@ -18,9 +18,11 @@ import { registerTransactionTools } from "./transactions/tools";
 // need the on-screen review), Telegram linking, statement file import and
 // sign-in/account security.
 // `origin` is the app's public origin (see mcpPublicOrigin in the route):
-// the icons must be absolute URLs a client can fetch without signing in
-// (the proxy leaves paths with a file extension public).
-export function createFiSyncMcpServer(origin: string) {
+// the icon URLs must be absolute URLs a client can fetch without signing
+// in (the proxy leaves paths with a file extension public).
+// `iconDataUri` is the 48×48 icon inline (src/lib/mcp/icon.ts), for
+// clients that don't fetch icon URLs.
+export function createFiSyncMcpServer(origin: string, iconDataUri: string) {
   const server = new McpServer(
     {
       name: "fi-sync",
@@ -28,6 +30,8 @@ export function createFiSyncMcpServer(origin: string) {
       version: "1.1.0",
       websiteUrl: origin,
       icons: [
+        { src: iconDataUri, mimeType: "image/png", sizes: ["48x48"] },
+        { src: `${origin}/icons/icon-96.png`, mimeType: "image/png", sizes: ["96x96"] },
         { src: `${origin}/icons/icon-192.png`, mimeType: "image/png", sizes: ["192x192"] },
         { src: `${origin}/icons/icon-512.png`, mimeType: "image/png", sizes: ["512x512"] },
       ],

@@ -36,8 +36,11 @@ altera os próprios dados.
   páginas saem com `Content-Security-Policy: frame-ancestors 'none'`
   (`next.config.ts`).
 - **Nome e ícone:** o `initialize` devolve `title`, `websiteUrl` e
-  `icons` (os PNGs de 192 e 512 px do PWA, em URLs absolutas da origem de
-  `MCP_RESOURCE_URL`). Clientes que usam o favicon do domínio encontram
+  `icons` (SEP-973): o PNG de 48×48 embutido como `data:` URI
+  (`src/lib/mcp/icon.ts`, gerado uma vez por instância), para clientes que
+  não buscam URLs, e PNGs de 96, 192 e 512 px em URLs absolutas da origem
+  de `MCP_RESOURCE_URL`. Cada cliente decide se mostra o ícone; Claude e
+  outros podem mostrar um ícone genérico para servidores próprios. Clientes que usam o favicon do domínio encontram
   `/favicon.ico` (`src/app/favicon.ico/route.ts`, ICO de verdade com o PNG
   de 48 px dentro, `image/x-icon`) e `/apple-touch-icon.png` (180 px). Os
   caminhos com extensão ficam fora do `proxy.ts`, então não exigem login.
