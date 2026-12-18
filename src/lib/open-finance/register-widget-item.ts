@@ -10,7 +10,7 @@ export async function registerPluggyWidgetItem(userId: string, itemId: string, r
   // The provider must confirm both the owner reference and connector.
   assertOwnedWidgetItem(item, userId);
   if (item.id !== itemId || item.status === "LOGIN_ERROR" ||
-    (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) throw new OpenFinanceError("provider");
+    (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) throw new OpenFinanceError("provider", "item · login-or-consent");
   const accounts = await client.accounts(itemId);
   if (accounts.length === 0) return;
   await savePluggyConnection(userId, itemId, accounts[0].name, accounts, reactivate);

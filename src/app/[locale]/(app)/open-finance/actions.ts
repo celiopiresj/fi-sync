@@ -28,7 +28,15 @@ export async function createOpenFinanceConnectToken() {
     if (origin) {
       const signature = pluggyWebhookSecret();
       if (!signature) throw new OpenFinanceError("configuration");
-      await client.ensureWebhooks(`${origin}/api/open-finance/pluggy`, signature);
+      // Best effort: Pluggy now refuses reading webhooks with an API key
+      // (403 WEBHOOKS_READ_NOT_ALLOWED), and the widget's own success
+      // callback registers the connection anyway. A webhook failure is
+      // logged (providerError) and must never block opening Meu Pluggy.
+      try {
+        await client.ensureWebhooks(`${origin}/api/open-finance/pluggy`, signature);
+      } catch (error) {
+        if (!(error instanceof OpenFinanceError && error.code === "provider")) throw error;
+      }
     }
     const token = await client.meuPluggyConnectToken({ clientUserId: userId,
       ...(origin ? { oauthRedirectUri: `${origin}/${await getLocale()}/open-finance` } : {}),
@@ -64,7 +72,7 @@ async function readTransaction(userId: string, sourceId: string, transactionId: 
   const client = await createPluggyClient();
   const item = await client.item(source.connection.itemId);
   if (item.id !== source.connection.itemId || item.status === "LOGIN_ERROR" ||
-    (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) throw new OpenFinanceError("provider");
+    (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) throw new OpenFinanceError("provider", "item · login-or-consent");
   const row = await client.transaction(source.externalAccountId, transactionId);
   if (row.date.slice(0, 10) < dateOnlyKey(source.importFromDate)) throw new OpenFinanceError("invalid");
   if (source.currency !== "BRL" || source.account.currency !== "BRL") throw new OpenFinanceError("currency");
@@ -114,7 +122,7 @@ export async function addOpenFinanceConnection(input: unknown) {
     const client = await createPluggyClient();
     const item = await client.item(parsed.data.itemId);
     if (item.id !== parsed.data.itemId || (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) {
-      throw new OpenFinanceError("provider");
+      throw new OpenFinanceError("provider", "item · consent");
     }
     const accounts = await client.accounts(item.id);
     await savePluggyConnection(userId, item.id, parsed.data.label, accounts, true);
@@ -165,7 +173,7 @@ export async function getOpenFinanceTransactions(input: unknown) {
     const client = await createPluggyClient();
     const item = await client.item(source.connection.itemId);
     if (item.id !== source.connection.itemId || item.status === "LOGIN_ERROR" ||
-      (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) throw new OpenFinanceError("provider");
+      (item.consentExpiresAt && new Date(item.consentExpiresAt) <= new Date())) throw new OpenFinanceError("provider", "item · login-or-consent");
     const fromDate = dateOnlyKey(source.importFromDate);
     // Only months between the import start and today (next month for
     // cards) are browsable; anything else is a tampered request.

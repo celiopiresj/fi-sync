@@ -93,7 +93,7 @@
     "stale": { "title": "Transaction updated", "description": "The bank changed this transaction. Close the review, fetch the data again and check it before importing." },
     "invalid": { "title": "Invalid input", "description": "Check the supplied fields." },
     "configuration": { "title": "Incomplete configuration", "description": "Configure the Meu Pluggy credentials on the server." },
-    "provider": { "title": "Could not query Meu Pluggy", "description": "Check your connection and authorization in Meu Pluggy and try again." },
+    "provider": { "title": "Could not query Meu Pluggy", "description": "Check your connection and authorization in Meu Pluggy and try again.", "detail": "(Technical detail: {detail})" },
     "access": { "title": "Access unavailable", "description": "This integration is only available to the authorized user." },
     "mapping": { "title": "Invalid destination", "description": "Choose an active account with the same currency and type, and an active card belonging to it." },
     "mappingChanged": { "title": "Destination changed", "description": "The destination or period changed during this review. Close the review and fetch the preview again to check where to save." },

@@ -131,6 +131,13 @@ quando disponível. Falhas de carregamento inicial têm um tratamento
 separado. Mensagens livres do SDK, URLs e credenciais não são exibidas
 nem registradas nos diagnósticos do app.
 
+O cadastro dos webhooks é feito em regime de melhor esforço. A Pluggy
+deixou de permitir a leitura de webhooks pela API key (`403
+WEBHOOKS_READ_NOT_ALLOWED`); quando ela recusa, o erro vai para o log e o
+Meu Pluggy abre normalmente, porque o retorno do widget já cadastra a
+conexão. Os webhooks existentes podem ser conferidos no Dashboard
+(Applications → Configure → Webhooks).
+
 Os webhooks usam um segredo derivado da chave privada da Pluggy e do id
 do proprietário, enviado em um header, sem uma variável adicional. A
 identidade e o conector de cada item são consultados novamente na API
@@ -219,6 +226,13 @@ dados de outros usuários. A autorização do aplicativo no Meu Pluggy tem
 validade própria e precisa ser renovada; os consentimentos de cada banco
 também devem continuar válidos. Se uma renovação gerar outros ids,
 revise e vincule os registros existentes para evitar duplicatas.
+
+Quando uma chamada à Pluggy falha, a mensagem traz um detalhe técnico com
+a etapa e a resposta do provedor, por exemplo `auth · 401
+CLIENT_KEYS_UNAUTHORIZED`, `connect_token · 403` ou `item ·
+login-or-consent`. O mesmo detalhe vai para o log do servidor
+(`[open-finance] Pluggy request failed`). Ele nunca inclui tokens, ids ou
+URLs. `internal` indica um erro do próprio fi-sync, não do provedor.
 
 ## Verificação
 

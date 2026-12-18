@@ -93,7 +93,7 @@
     "stale": { "title": "Lançamento atualizado", "description": "O banco alterou este lançamento. Feche a revisão, busque os dados novamente e confira antes de importar." },
     "invalid": { "title": "Dados inválidos", "description": "Confira os campos informados." },
     "configuration": { "title": "Configuração incompleta", "description": "Configure as credenciais do Meu Pluggy no servidor." },
-    "provider": { "title": "Não foi possível consultar o Meu Pluggy", "description": "Confira a conexão e a autorização no Meu Pluggy e tente novamente." },
+    "provider": { "title": "Não foi possível consultar o Meu Pluggy", "description": "Confira a conexão e a autorização no Meu Pluggy e tente novamente.", "detail": "(Detalhe técnico: {detail})" },
     "access": { "title": "Acesso indisponível", "description": "Esta integração está disponível apenas para o usuário autorizado." },
     "mapping": { "title": "Destino inválido", "description": "Escolha uma conta ativa, da mesma moeda e tipo, e um cartão ativo pertencente a ela." },
     "mappingChanged": { "title": "Destino alterado", "description": "O destino ou período mudou durante a revisão. Feche a revisão e busque a prévia novamente para conferir onde salvar." },

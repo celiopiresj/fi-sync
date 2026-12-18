@@ -5,19 +5,51 @@ import { OpenFinanceError, pluggyAccountSchema, pluggyItemSchema, pluggyTransact
 
 const API = "https://api.pluggy.ai";
 
+// The fixed API step a path belongs to ("auth", "webhooks",
+// "connect_token", "items", "accounts", "transactions") — never the ids or
+// query string, so it is safe to show and log.
+function pluggyStep(path: string): string {
+  const segments = path.split("?")[0].split("/").filter(Boolean);
+  return (segments[0] === "v2" ? segments[1] : segments[0]) ?? "unknown";
+}
+
+// Pluggy's own error label (e.g. INVALID_PARAMETERS), kept only when it
+// is a plain constant; the message text is never echoed.
+async function pluggyErrorCode(response: Response): Promise<string | null> {
+  try {
+    const body: unknown = await response.json();
+    const code = body && typeof body === "object" && "codeDescription" in body ? body.codeDescription : null;
+    return typeof code === "string" && /^[A-Z0-9_]{1,64}$/.test(code) ? code : null;
+  } catch { return null; }
+}
+
+function providerError(path: string, reason: string): OpenFinanceError {
+  const detail = `${pluggyStep(path)} · ${reason}`;
+  console.error(`[open-finance] Pluggy request failed: ${detail}`);
+  return new OpenFinanceError("provider", detail);
+}
+
 // Credentials and API keys stay in this server-side client. Fixed paths,
 // no redirects and no-store prevent an upstream URL or cached response
 // from leaking financial data or the key.
 async function readJson(path: string, init: RequestInit) {
+  let response: Response;
   try {
-    const response = await fetch(`${API}${path}`, {
+    response = await fetch(`${API}${path}`, {
       ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20000),
     });
-    if (!response.ok) throw new OpenFinanceError("provider");
-    if (response.status === 204) return null;
+  } catch (error) {
+    throw providerError(path, error instanceof Error && error.name === "TimeoutError" ? "timeout" : "network");
+  }
+  if (!response.ok) {
+    const code = await pluggyErrorCode(response);
+    throw providerError(path, code ? `${response.status} ${code}` : String(response.status));
+  }
+  if (response.status === 204) return null;
+  try {
     return await response.json();
   } catch {
-    throw new OpenFinanceError("provider");
+    throw providerError(path, "invalid-json");
   }
 }
 
@@ -27,18 +59,18 @@ export async function createPluggyClient() {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ clientId: process.env.PLUGGY_CLIENT_ID, clientSecret: process.env.PLUGGY_CLIENT_SECRET }),
   }));
-  if (!auth.success) throw new OpenFinanceError("provider");
+  if (!auth.success) throw providerError("/auth", "unexpected-response");
   const headers = { "X-API-KEY": auth.data.apiKey };
   async function get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
     const result = schema.safeParse(await readJson(path, { headers }));
-    if (!result.success) throw new OpenFinanceError("provider");
+    if (!result.success) throw providerError(path, "unexpected-response");
     return result.data;
   }
   async function post<T>(path: string, body: unknown, schema: z.ZodType<T>, method: "POST" | "PATCH" = "POST"): Promise<T> {
     const result = schema.safeParse(await readJson(path, {
       method, headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body),
     }));
-    if (!result.success) throw new OpenFinanceError("provider");
+    if (!result.success) throw providerError(path, "unexpected-response");
     return result.data;
   }
   return {
@@ -60,20 +92,20 @@ export async function createPluggyClient() {
     item: (id: string) => get(`/items/${encodeURIComponent(id)}`, pluggyItemSchema),
     accounts: async (itemId: string) => {
       const data = await get(`/accounts?${new URLSearchParams({ itemId })}`, z.object({ results: z.array(pluggyAccountSchema) }));
-      if (data.results.some((account) => account.itemId !== itemId)) throw new OpenFinanceError("provider");
+      if (data.results.some((account) => account.itemId !== itemId)) throw new OpenFinanceError("provider", "accounts · mismatch");
       return data.results;
     },
     page: async (accountId: string, fromDate: string, toDate: string, cursor: string | null) => {
       const query = cursor ? checkedCursor(cursor, accountId, fromDate, toDate) : `?${new URLSearchParams({ accountId, dateFrom: fromDate, dateTo: toDate })}`;
       const page = await get(`/v2/transactions${query}`, z.object({ results: z.array(pluggyTransactionSchema), next: z.string().nullable() }));
-      if (page.results.some((row) => row.accountId !== accountId)) throw new OpenFinanceError("provider");
+      if (page.results.some((row) => row.accountId !== accountId)) throw new OpenFinanceError("provider", "transactions · mismatch");
       if (page.next) checkedCursor(page.next, accountId, fromDate, toDate);
       return page;
     },
     transaction: async (accountId: string, id: string) => {
       const page = await get(`/v2/transactions?${new URLSearchParams({ accountId, ids: id })}`, z.object({ results: z.array(pluggyTransactionSchema) }));
       const row = page.results.find((entry) => entry.id === id && entry.accountId === accountId);
-      if (!row) throw new OpenFinanceError("provider");
+      if (!row) throw new OpenFinanceError("provider", "transactions · not-found");
       return row;
     },
   };

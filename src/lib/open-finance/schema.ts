@@ -90,7 +90,13 @@ export type ProcessValues = z.infer<typeof processSchema>;
 export type ReviewEdits = z.infer<typeof reviewEditsSchema>;
 
 export class OpenFinanceError extends Error {
-  constructor(public readonly code: "invalid" | "configuration" | "provider" | "access" | "mapping" | "mappingChanged" | "duplicate" | "payment" | "currency" | "invoice" | "busy" | "stale" | "widget" | "linkUnavailable") {
+  // `detail` is a sanitized technical hint for "provider" failures (which
+  // Pluggy step failed and its HTTP status/error code — never a token,
+  // id or URL), shown to the owner and logged so the cause can be found.
+  constructor(
+    public readonly code: "invalid" | "configuration" | "provider" | "access" | "mapping" | "mappingChanged" | "duplicate" | "payment" | "currency" | "invoice" | "busy" | "stale" | "widget" | "linkUnavailable",
+    public readonly detail?: string,
+  ) {
     super(code);
   }
 }
