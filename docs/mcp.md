@@ -13,7 +13,12 @@ altera os próprios dados.
   access token cujo `sub` é o id do usuário no fi-sync.
 - **Verificação:** `/api/mcp` valida o token com `@neon/oauth`
   (`src/lib/mcp/auth.ts`), exigindo `aud = MCP_RESOURCE_URL`. Os metadados
-  RFC 9728 ficam em `/.well-known/oauth-protected-resource/...`.
+  RFC 9728 ficam em `/.well-known/oauth-protected-resource/...` e anunciam
+  `scopes_supported: ["openid", "offline_access"]`. É daí que o cliente MCP
+  tira os escopos que pede; sem `offline_access` o Neon Auth não emite
+  refresh token e o conector "desconecta" a cada vencimento do access
+  token. Conexões feitas antes dessa configuração precisam ser refeitas
+  uma vez para receber o refresh token.
 - **Ferramentas:** cada `src/lib/mcp/<tela>/tools.ts` chama as **mesmas
   Server Actions** da tela (`<tela>/actions.ts`), executadas como o
   usuário do token via `runAsUser` (`src/lib/auth/acting-user.ts`). Não há
@@ -30,6 +35,11 @@ altera os próprios dados.
   `/[locale]/oauth/consent` responde com `authClient.oauth2.consent`. As duas
   páginas saem com `Content-Security-Policy: frame-ancestors 'none'`
   (`next.config.ts`).
+- **Nome e ícone:** o `initialize` devolve `title`, `websiteUrl` e
+  `icons` (os PNGs de 192 e 512 px do PWA, em URLs absolutas da origem de
+  `MCP_RESOURCE_URL`). Clientes que usam o favicon do domínio encontram
+  `/favicon.ico` (`src/app/favicon.ico/route.ts`, PNG de 64 px). Os
+  caminhos com extensão ficam fora do `proxy.ts`, então não exigem login.
 
 ## Ferramentas
 

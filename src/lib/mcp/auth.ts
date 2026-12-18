@@ -20,6 +20,12 @@ export function getMcpAuth(): McpAuth | null {
   const resource = process.env.MCP_RESOURCE_URL;
   if (!baseUrl || !resource) return null;
 
-  cached = createMcpAuth({ baseUrl, resource });
+  // Advertised as `scopes_supported` in the protected-resource metadata,
+  // which is where MCP clients pick the scopes to request. Without
+  // `offline_access` Neon Auth issues no refresh token, so the client had
+  // to sign in again every time the access token expired — the connector
+  // kept "disconnecting". `openid` is what offline_access rides on; the
+  // tools only need the token's `sub`, so nothing else is asked for.
+  cached = createMcpAuth({ baseUrl, resource, scopesSupported: ["openid", "offline_access"] });
   return cached;
 }

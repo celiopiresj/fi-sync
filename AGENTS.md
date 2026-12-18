@@ -157,6 +157,9 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   its tools go in `src/lib/mcp/<screen>/tools.ts`, registered in
   `src/lib/mcp/server.ts`. Telegram linking and Open Finance stay
   session-only on purpose (no acting-user check). See `docs/mcp.md`.
+  The connection must not keep dropping: the protected-resource
+  metadata advertises `offline_access` (`src/lib/mcp/auth.ts`) so
+  clients receive a refresh token. Never remove it.
 - Everything app-related lives under `src/` (`src/app`, `src/components`,
   `src/lib`, etc.) — that's the Next.js `src` directory convention. Only
   `public/` (static assets) stays at the repo root, per Next.js requirements.

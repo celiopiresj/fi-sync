@@ -15,6 +15,16 @@ import { createFiSyncMcpServer } from "@/lib/mcp/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// The public origin clients see: MCP_RESOURCE_URL's (the URL configured
+// in the Neon Console), falling back to the request's own.
+function mcpPublicOrigin(request: Request): string {
+  try {
+    return new URL(process.env.MCP_RESOURCE_URL ?? request.url).origin;
+  } catch {
+    return new URL(request.url).origin;
+  }
+}
+
 async function handle(request: Request): Promise<Response> {
   const auth = getMcpAuth();
   if (!auth) return new Response(null, { status: 503 });
@@ -28,7 +38,7 @@ async function handle(request: Request): Promise<Response> {
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    const server = createFiSyncMcpServer();
+    const server = createFiSyncMcpServer(mcpPublicOrigin(request));
     await server.connect(transport);
     return runAsUser(result.sub, () =>
       transport.handleRequest(authedRequest, { authInfo: auth.toAuthInfo(result) }),

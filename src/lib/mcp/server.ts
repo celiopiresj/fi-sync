@@ -17,9 +17,21 @@ import { registerTransactionTools } from "./transactions/tools";
 // Actions. Deliberately left out: Open Finance (owner-only, and imports
 // need the on-screen review), Telegram linking, statement file import and
 // sign-in/account security.
-export function createFiSyncMcpServer() {
+// `origin` is the app's public origin (see mcpPublicOrigin in the route):
+// the icons must be absolute URLs a client can fetch without signing in
+// (the proxy leaves paths with a file extension public).
+export function createFiSyncMcpServer(origin: string) {
   const server = new McpServer(
-    { name: "fi-sync", version: "1.1.0" },
+    {
+      name: "fi-sync",
+      title: "Fi-sync",
+      version: "1.1.0",
+      websiteUrl: origin,
+      icons: [
+        { src: `${origin}/icons/icon-192.png`, mimeType: "image/png", sizes: ["192x192"] },
+        { src: `${origin}/icons/icon-512.png`, mimeType: "image/png", sizes: ["512x512"] },
+      ],
+    },
     {
       instructions:
         "fi-sync is the user's personal finance app (amounts in BRL, dates YYYY-MM-DD). Start with get_transaction_options to learn the ids of accounts, cards, categories and people; get_home_overview and get_wallet_overview give the big picture. Amounts in results are signed: positive is income, negative is expense. Always confirm with the user before creating, editing, paying or deleting anything.",
