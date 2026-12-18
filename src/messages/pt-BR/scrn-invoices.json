@@ -61,7 +61,8 @@
       "account": "Cartão",
       "period": "Período",
       "status": "Status",
-      "total": "Total"
+      "total": "Total",
+      "posted": "Sem pendentes"
     },
     "period": "{closing} – {due}",
     "open": "Ver fatura",
@@ -81,7 +82,9 @@
       "total": "Total da fatura",
       "paidSoFar": "Pago",
       "creditApplied": "Crédito aplicado",
-      "remainingDue": "Restante"
+      "remainingDue": "Restante",
+      "postedTotal": "Sem pendentes",
+      "pendingHint": "{count, plural, one {# lançamento pendente ainda não caiu na fatura} other {# lançamentos pendentes ainda não caíram na fatura}}"
     },
     "transactions": {
       "title": "Transações",

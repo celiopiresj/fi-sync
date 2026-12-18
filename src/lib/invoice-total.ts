@@ -23,6 +23,23 @@ export function sumInvoiceTransactionsTotal(
   return Math.abs(netAmount);
 }
 
+// What already hit the invoice: PENDING rows (future installments and
+// recurrence charges, purchases the bank still shows as pending) are left
+// out, same netting as the full total above.
+export function sumPostedInvoiceTransactionsTotal(
+  transactionInvoices: { transaction: { amount: { toNumber(): number }; status: string } }[],
+): number {
+  return sumInvoiceTransactionsTotal(
+    transactionInvoices.filter((ti) => ti.transaction.status !== "PENDING"),
+  );
+}
+
+export function countPendingInvoiceTransactions(
+  transactionInvoices: { transaction: { status: string } }[],
+): number {
+  return transactionInvoices.filter((ti) => ti.transaction.status === "PENDING").length;
+}
+
 // Single source of truth for deriving an Invoice's cached
 // status/paidAmount/paidAt from its live InvoicePayment rows (real money
 // paid against it) and inbound InvoiceCredit rows (credit received from

@@ -61,7 +61,8 @@
       "account": "Card",
       "period": "Period",
       "status": "Status",
-      "total": "Total"
+      "total": "Total",
+      "posted": "Without pending"
     },
     "period": "{closing} – {due}",
     "open": "View invoice",
@@ -81,7 +82,9 @@
       "total": "Invoice total",
       "paidSoFar": "Paid",
       "creditApplied": "Credit applied",
-      "remainingDue": "Remaining"
+      "remainingDue": "Remaining",
+      "postedTotal": "Without pending",
+      "pendingHint": "{count, plural, one {# pending transaction has not hit the invoice yet} other {# pending transactions have not hit the invoice yet}}"
     },
     "transactions": {
       "title": "Transactions",

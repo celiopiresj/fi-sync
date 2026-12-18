@@ -216,13 +216,21 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   with no user. `/onboarding` is for users who are logged in but have no
   financial `Account` yet: no session → sign-in, already has an `Account`
   → `/`. The `(app)` layout sends account-less users to `/onboarding`.
-- **A card purchase stops being PENDING once its date arrives.**
-  `completePastPendingCardPurchases` (`src/lib/complete-past-purchases.ts`)
-  flips every credit-card transaction with `status: PENDING` and
-  `date <= today` to COMPLETED — run from the `(app)` layout and
-  `listTransactions`. Debit accounts are deliberately excluded (a
-  past-dated pending bill may really be unpaid). Any new screen that
-  shows card purchases' status should rely on this, not re-derive it.
+- **A transaction stops being PENDING once its date arrives** — on
+  every account type, card or debit (the owner's decision: the
+  "Pendente" badge and its "mark as completed" button must disappear on
+  their own on the date). `completePastPendingTransactions`
+  (`src/lib/complete-past-purchases.ts`) flips every `status: PENDING`
+  row with `date <= today` to COMPLETED — run from the `(app)` layout,
+  `listTransactions`, `listRecurrences`, `listInvoices` and
+  `getInvoiceDetail`. Balances are date-based, so this only changes the
+  badge. Any new screen that shows a transaction's status should call it
+  before reading, not re-derive it.
+- **Invoices show two totals: everything, and without PENDING rows**
+  (future installments and recurrence charges that haven't hit the
+  invoice yet). Use `sumInvoiceTransactionsTotal` /
+  `sumPostedInvoiceTransactionsTotal` (`src/lib/invoice-total.ts`); the
+  invoice status, payment and "Restante" keep using the full total.
 - **Changing a transaction's account or date must move its invoice
   link.** `TransactionInvoice` is written at creation; any edit that
   rewrites `accountId`/`date` in place calls `relinkTransactionInvoices`

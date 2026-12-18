@@ -12,6 +12,7 @@ type ColumnMessages = {
     period: string;
     status: string;
     total: string;
+    posted: string;
   };
   statusLabel: (status: InvoiceRow["displayStatus"]) => string;
   open: string;
@@ -66,6 +67,19 @@ export function getInvoiceColumns(
         <div className="w-28 shrink-0 text-right">
           <span className="font-medium tabular-nums text-negative">
             {formatAmount(row.original.total)}
+          </span>
+        </div>
+      ),
+    },
+    {
+      // Same total without the PENDING rows (future installments and
+      // recurrence charges that haven't hit the invoice yet).
+      accessorKey: "postedTotal",
+      header: () => <div className="w-32 text-right">{messages.columns.posted}</div>,
+      cell: ({ row }) => (
+        <div className="w-32 shrink-0 text-right">
+          <span className="whitespace-nowrap tabular-nums text-muted-foreground">
+            {formatAmount(row.original.postedTotal)}
           </span>
         </div>
       ),

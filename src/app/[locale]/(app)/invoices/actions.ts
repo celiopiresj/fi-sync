@@ -7,10 +7,11 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth/server";
 import { getActingUserId } from "@/lib/auth/acting-user";
 import { parseCalendarDate, todayCalendarDate } from "@/lib/date";
-import { recomputeInvoiceStatus, sumInvoiceTransactionsTotal } from "@/lib/invoice-total";
+import { countPendingInvoiceTransactions, recomputeInvoiceStatus, sumInvoiceTransactionsTotal, sumPostedInvoiceTransactionsTotal } from "@/lib/invoice-total";
 import { applyOverflowCredit } from "@/lib/invoice-credit";
 import { formatPersonName } from "@/lib/format-person-name";
 import { invoicePeriodRange } from "./_lib/period";
+import { completePastPendingTransactions } from "@/lib/complete-past-purchases";
 import {
   payInvoiceSchema,
   refinePayInvoice,
@@ -112,6 +113,7 @@ export type InvoiceFilters = {
 // credit. This screen is read-only except for payInvoice below.
 export async function listInvoices(filters: InvoiceFilters = {}) {
   const userId = await requireUserId();
+  await completePastPendingTransactions(userId);
   const todayDate = parseCalendarDate(todayCalendarDate());
 
   const invoices = await prisma.invoice.findMany({
@@ -128,7 +130,7 @@ export async function listInvoices(filters: InvoiceFilters = {}) {
     include: {
       account: { select: { id: true, name: true } },
       transactionInvoices: {
-        include: { transaction: { select: { amount: true } } },
+        include: { transaction: { select: { amount: true, status: true } } },
       },
       payments: { select: { amount: true } },
       creditsReceived: { select: { amount: true } },
@@ -152,6 +154,8 @@ export async function listInvoices(filters: InvoiceFilters = {}) {
       paidAmount: invoice.paidAmount?.toNumber() ?? null,
       paidAt: invoice.paidAt,
       total,
+      postedTotal: sumPostedInvoiceTransactionsTotal(invoice.transactionInvoices),
+      pendingCount: countPendingInvoiceTransactions(invoice.transactionInvoices),
       creditApplied,
       remainingDue: Math.max(0, total - (invoice.paidAmount?.toNumber() ?? 0) - creditApplied),
       transactionCount: invoice.transactionInvoices.length,
@@ -164,6 +168,7 @@ export async function listInvoices(filters: InvoiceFilters = {}) {
 
 export async function getInvoiceDetail(id: string) {
   const userId = await requireUserId();
+  await completePastPendingTransactions(userId);
   const todayDate = parseCalendarDate(todayCalendarDate());
 
   const invoice = await prisma.invoice.findFirst({
@@ -259,6 +264,8 @@ export async function getInvoiceDetail(id: string) {
     paidAmount,
     paidAt: invoice.paidAt,
     total,
+    postedTotal: sumPostedInvoiceTransactionsTotal(invoice.transactionInvoices),
+    pendingCount: countPendingInvoiceTransactions(invoice.transactionInvoices),
     creditApplied,
     remainingDue: Math.max(0, total - (paidAmount ?? 0) - creditApplied),
     payments: invoice.payments.map((payment) => ({

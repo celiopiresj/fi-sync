@@ -79,8 +79,8 @@ export async function processReviewedTransaction(tx: Prisma.TransactionClient, u
     const metadata = row.creditCardMetadata;
     const { splits, paymentMethod, ...transactionData } = edited;
     const transaction = await tx.transaction.create({ data: {
-      // A bank-pending row is saved as PENDING; card purchases are completed
-      // once their date arrives (completePastPendingCardPurchases).
+      // A bank-pending row is saved as PENDING; it is completed once its
+      // date arrives (completePastPendingTransactions).
       userId, accountId: source.accountId, ...transactionData, status: row.status === "PENDING" ? "PENDING" : "COMPLETED",
       ...(source.type === "BANK" && paymentMethod ? { paymentMethod } : {}),
       ...(splits.length > 0 ? { splits: { create: splits } } : {}),

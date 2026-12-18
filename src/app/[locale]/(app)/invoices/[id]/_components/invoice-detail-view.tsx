@@ -725,6 +725,19 @@ export function InvoiceDetailView({
             >
               {money(invoice.total)}
             </span>
+            {invoice.pendingCount > 0 && (
+              <>
+                <span className="text-sm text-muted-foreground">
+                  {t("detail.summary.postedTotal")}{" "}
+                  <span className="font-medium whitespace-nowrap tabular-nums text-foreground">
+                    {money(invoice.postedTotal)}
+                  </span>
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t("detail.summary.pendingHint", { count: invoice.pendingCount })}
+                </span>
+              </>
+            )}
           </div>
 
           {(invoice.paidAmount || invoice.creditApplied > 0) && (

@@ -10,7 +10,7 @@ import { AccountMenu } from "@/components/nav/account-menu";
 import { MobileNavShell } from "@/components/nav/mobile-nav-shell";
 import { auth } from "@/lib/auth/server";
 import { ensureUserSynced } from "@/lib/auth/sync-user";
-import { completePastPendingCardPurchases } from "@/lib/complete-past-purchases";
+import { completePastPendingTransactions } from "@/lib/complete-past-purchases";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "@/i18n/navigation";
 import { isOpenFinanceOwner } from "@/lib/open-finance/access";
@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     if (!user) {
       await ensureUserSynced(userId);
     }
-    await completePastPendingCardPurchases(userId);
+    await completePastPendingTransactions(userId);
     if (!hasAccount) {
       redirect({ href: "/onboarding", locale });
     }

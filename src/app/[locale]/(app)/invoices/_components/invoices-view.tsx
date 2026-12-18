@@ -204,6 +204,7 @@ export function InvoicesView({
             period: t("table.columns.period"),
             status: t("table.columns.status"),
             total: t("table.columns.total"),
+            posted: t("table.columns.posted"),
           },
           statusLabel,
           open: t("table.open"),
@@ -418,6 +419,14 @@ export function InvoicesView({
                           : invoice.total,
                       )}
                     </span>
+                    {invoice.pendingCount > 0 ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t("detail.summary.postedTotal")}{" "}
+                        <span className="font-medium whitespace-nowrap tabular-nums text-foreground">
+                          {money(invoice.postedTotal)}
+                        </span>
+                      </span>
+                    ) : null}
                   </CardContent>
                   <CardFooter
                     className={cn(
@@ -536,6 +545,14 @@ export function InvoicesView({
                     invoice.paidAmount > 0 ? (
                       <span className="text-xs font-medium text-positive tabular-nums">
                         {t("detail.summary.paidSoFar")} {money(invoice.paidAmount)} / {money(invoice.total)}
+                      </span>
+                    ) : null}
+                    {invoice.pendingCount > 0 ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t("detail.summary.postedTotal")}{" "}
+                        <span className="font-medium whitespace-nowrap tabular-nums text-foreground">
+                          {money(invoice.postedTotal)}
+                        </span>
                       </span>
                     ) : null}
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

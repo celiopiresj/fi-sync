@@ -15,6 +15,7 @@ import {
 } from "@/lib/date";
 import { resolveInvoiceForDate } from "@/lib/invoice-resolution";
 import { relinkTransactionInvoices } from "@/lib/invoice-relink";
+import { completePastPendingTransactions } from "@/lib/complete-past-purchases";
 import {
   debitRecurrenceContentSchema,
   debitRecurrenceCreateSchema,
@@ -117,6 +118,7 @@ function accountFilterWhere(accountId: string | undefined) {
 // default "active" view once its last occurrence passes.
 export async function listRecurrences(filters: RecurrenceFilters = {}) {
   const userId = await requireUserId();
+  await completePastPendingTransactions(userId);
   const todayDate = parseCalendarDate(todayCalendarDate());
   const lowRunwayThreshold = fromAppZoned(
     addMonths(toAppZoned(todayDate), LOW_RUNWAY_MONTHS),
