@@ -54,6 +54,7 @@ import { LoanStatusBadge, loanStatusMessageKey } from "./loan-status-badge";
 import { createLoan, deleteLoan, updateLoan, type LoanFilters } from "../actions";
 import type { LoanFormValues } from "../_schema/schema";
 import { useLoansData } from "../_hooks/use-loans-data";
+import { ListLoading } from "@/components/screen/list-loading";
 import type { LoanAccountOption, LoanPersonOption, LoanRow } from "../_types/types";
 
 const ALL_VALUE = "__all__";
@@ -98,7 +99,7 @@ export function LoansView({ initialLoans, people, accounts }: LoansViewProps) {
   const filters: LoanFilters = useMemo(() => ({ personId }), [personId]);
   const isDefaultFilters = !personId;
 
-  const { loans, invalidate } = useLoansData(filters, initialLoans, isDefaultFilters);
+  const { loans, isLoading, invalidate } = useLoansData(filters, initialLoans, isDefaultFilters);
 
   const { totalRemaining, overdueCount, settledCount } = useMemo(
     () =>
@@ -203,7 +204,9 @@ export function LoansView({ initialLoans, people, accounts }: LoansViewProps) {
         />
       </KpiGrid>
 
-      {!hasLoans ? (
+      {isLoading ? (
+        <ListLoading />
+      ) : !hasLoans ? (
         <Empty className="border-none py-12">
           <EmptyHeader>
             <EmptyMedia variant="icon">

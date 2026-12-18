@@ -256,7 +256,11 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   values when reading them. When `page.tsx` seeds the first fetch with
   the defaults, a value restored from the URL must make the view's
   `isDefaultFilters` false so it fetches on its own instead of trusting
-  that seed. Transient state stays in `useState`: open dialogs/sheets,
+  that seed. While that query has no data yet, render `ListLoading`
+  (`src/components/screen/list-loading.tsx`) — never fall back to the
+  seed (`data = initialRows`): it belongs to other filters, and a
+  client-side rescoping (e.g. the person filter) turns it into wrong
+  rows. Transient state stays in `useState`: open dialogs/sheets,
   row selection, a popover's own search box.
 - Keep styling in Tailwind utility classes; avoid introducing a second styling
   system (CSS-in-JS, separate CSS modules) unless there's a specific need.

@@ -107,6 +107,7 @@ import { ImportStatementSheet } from "./import/import-statement-sheet";
 import { TransferSheet } from "./form/transfer-sheet";
 import { SpecialTransactionDialog } from "./special-transaction-dialog";
 import { SummaryCards } from "./table/summary-cards";
+import { ListLoading } from "@/components/screen/list-loading";
 import { TransactionMobileList } from "./table/transaction-mobile-list";
 
 // `kind` picks which sheet renders (DebitTransactionSheet vs
@@ -370,7 +371,7 @@ export function TransactionsView({
     searchText === "" &&
     periodsEqual(period, initialPeriod);
 
-  const { transactions, previousTransactions, invalidate, isFetching } =
+  const { transactions, previousTransactions, invalidate, isFetching, isLoading } =
     useTransactionsData(
       filters,
       previousFilters,
@@ -976,7 +977,9 @@ export function TransactionsView({
     });
   }
 
-  const emptyStateNode = (
+  const emptyStateNode = isLoading ? (
+    <ListLoading />
+  ) : (
     <Empty className="border-none py-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">

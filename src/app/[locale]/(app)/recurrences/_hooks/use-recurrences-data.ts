@@ -15,6 +15,8 @@ import type { RecurrenceRow } from "../_types/types";
 // opt out of seeding `initialData` from the server-rendered props once
 // the client-side filters no longer match what the server originally
 // fetched (mirrors transactions-view.tsx's `isDefaultFilters`).
+const NO_RECURRENCES: RecurrenceRow[] = [];
+
 export function useRecurrencesData(
   filters: RecurrenceFilters,
   initialRecurrences: RecurrenceRow[],
@@ -23,16 +25,15 @@ export function useRecurrencesData(
   const queryClient = useQueryClient();
 
   const queryKey = useMemo(() => ["recurrences", filters] as const, [filters]);
-  const {
-    data: recurrences = initialRecurrences,
-    isFetching,
-    isError,
-    refetch,
-  } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey,
     queryFn: () => listRecurrences(filters),
     initialData: useInitialData ? initialRecurrences : undefined,
   });
+  // Nothing (the view shows a loading state) until the current filters
+  // have data — never `initialRecurrences`, seeded for the default filters.
+  const recurrences = data ?? NO_RECURRENCES;
+  const isLoading = data === undefined;
 
   // Stable across renders (useQueryClient()'s own return value never
   // changes) — same reasoning as transactions' own invalidate: whatever
@@ -52,5 +53,5 @@ export function useRecurrencesData(
     queryClient.invalidateQueries({ queryKey: ["projections"] });
   }, [queryClient]);
 
-  return { recurrences, isFetching, isError, refetch, invalidate };
+  return { recurrences, isFetching, isLoading, isError, refetch, invalidate };
 }

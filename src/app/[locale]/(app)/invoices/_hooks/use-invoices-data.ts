@@ -11,6 +11,8 @@ import { listInvoices, type InvoiceFilters } from "../actions";
 // seeding `initialData` once the client-side filters no longer match
 // what page.tsx originally fetched (unfiltered), mirroring
 // transactions-view.tsx's own `isDefaultFilters`.
+const NO_INVOICES: InvoiceRow[] = [];
+
 export function useInvoicesData(
   filters: InvoiceFilters,
   initialInvoices: InvoiceRow[],
@@ -19,16 +21,16 @@ export function useInvoicesData(
   const queryClient = useQueryClient();
 
   const queryKey = useMemo(() => ["invoices", filters] as const, [filters]);
-  const {
-    data: invoices = initialInvoices,
-    isFetching,
-    isError,
-    refetch,
-  } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey,
     queryFn: () => listInvoices(filters),
     initialData: useInitialData ? initialInvoices : undefined,
   });
+  // While the current filters have no data yet, show nothing (the view
+  // renders a loading state) — never `initialInvoices`, which is the
+  // server's default month and would read as this month's invoices.
+  const invoices = data ?? NO_INVOICES;
+  const isLoading = data === undefined;
 
   const invalidate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ["invoices"] });
@@ -48,5 +50,5 @@ export function useInvoicesData(
     queryClient.invalidateQueries({ queryKey: ["invoice-people-owed"] });
   }, [queryClient]);
 
-  return { invoices, isFetching, isError, refetch, invalidate };
+  return { invoices, isFetching, isLoading, isError, refetch, invalidate };
 }

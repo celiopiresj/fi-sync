@@ -79,6 +79,7 @@ import type {
 } from "../_types/types";
 import type { InvoiceFilters } from "../actions";
 import { getInvoiceColumns } from "./table/columns";
+import { ListLoading } from "@/components/screen/list-loading";
 import { InvoiceStatusBadge, invoiceStatusMessageKey } from "./invoice-status-badge";
 
 const ALL_VALUE = "__all__";
@@ -138,7 +139,7 @@ export function InvoicesView({
   const isDefaultFilters =
     !accountId && invoicePeriodsEqual(period, initialPeriod);
 
-  const { invoices, isFetching, invalidate } = useInvoicesData(
+  const { invoices, isFetching, isLoading, invalidate } = useInvoicesData(
     filters,
     initialInvoices,
     isDefaultFilters,
@@ -242,7 +243,9 @@ export function InvoicesView({
 
   const todayKey = todayCalendarDate();
 
-  const emptyStateNode = (
+  const emptyStateNode = isLoading ? (
+    <ListLoading />
+  ) : (
     <Empty className="border-none py-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">

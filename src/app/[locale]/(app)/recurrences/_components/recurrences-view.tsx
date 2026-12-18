@@ -48,6 +48,7 @@ import {
   type RecurrenceFilters,
 } from "../actions";
 import { useRecurrencesData } from "../_hooks/use-recurrences-data";
+import { ListLoading } from "@/components/screen/list-loading";
 import { useRecurrenceFormOptions } from "../_hooks/use-recurrence-form-options";
 import { DATE_ONLY_FORMAT_OPTIONS } from "@/lib/date";
 import { formatSignedAmount } from "../_lib/format-signed-amount";
@@ -195,7 +196,7 @@ export function RecurrencesView({
     sheetFilters.accountId === ALL_NON_CARD_ACCOUNTS_FILTER &&
     searchText === "";
 
-  const { recurrences, isFetching, invalidate } = useRecurrencesData(
+  const { recurrences, isFetching, isLoading, invalidate } = useRecurrencesData(
     filters,
     initialRecurrences,
     isDefaultFilters,
@@ -510,7 +511,9 @@ export function RecurrencesView({
     });
   }
 
-  const emptyStateNode = (
+  const emptyStateNode = isLoading ? (
+    <ListLoading />
+  ) : (
     <Empty className="border-none py-12">
       <EmptyHeader>
         <EmptyMedia variant="icon">

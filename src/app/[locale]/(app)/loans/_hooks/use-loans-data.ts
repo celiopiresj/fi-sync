@@ -8,6 +8,8 @@ import type { LoanRow } from "../_types/types";
 // Owns the `["loans", filters]` query and its invalidation, so
 // LoansView stays declarative (AGENTS.md) — same split as invoices' own
 // useInvoicesData.
+const NO_LOANS: LoanRow[] = [];
+
 export function useLoansData(
   filters: LoanFilters,
   initialLoans: LoanRow[],
@@ -16,11 +18,15 @@ export function useLoansData(
   const queryClient = useQueryClient();
 
   const queryKey = useMemo(() => ["loans", filters] as const, [filters]);
-  const { data: loans = initialLoans } = useQuery({
+  const { data } = useQuery({
     queryKey,
     queryFn: () => listLoans(filters),
     initialData: useInitialData ? initialLoans : undefined,
   });
+  // Nothing (the view shows a loading state) until the current filters
+  // have data — never `initialLoans`, seeded for the unfiltered list.
+  const loans = data ?? NO_LOANS;
+  const isLoading = data === undefined;
 
   const invalidate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ["loans"] });
@@ -31,5 +37,5 @@ export function useLoansData(
     queryClient.invalidateQueries({ queryKey: ["accounts"] });
   }, [queryClient]);
 
-  return { loans, invalidate };
+  return { loans, isLoading, invalidate };
 }

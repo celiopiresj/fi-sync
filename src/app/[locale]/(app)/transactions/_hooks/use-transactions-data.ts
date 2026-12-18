@@ -13,6 +13,12 @@ import type { TransactionRow } from "../_types/types";
 // the server-rendered props once the client-side filters/period no
 // longer match what the server originally fetched — see the
 // `isDefaultFilters` comment in transactions-view.tsx.
+// Shown while the current filters' query has no data yet. Never fall back
+// to `initialTransactions` there: that's the server's default (Débito,
+// current month), and the view would show it as if it matched the active
+// filters (with a person filter on, rescoped to R$ 0,00).
+const NO_TRANSACTIONS: TransactionRow[] = [];
+
 export function useTransactionsData(
   filters: TransactionFilters,
   previousFilters: TransactionFilters,
@@ -22,11 +28,13 @@ export function useTransactionsData(
   const queryClient = useQueryClient();
 
   const queryKey = useMemo(() => ["transactions", filters] as const, [filters]);
-  const { data: transactions = initialTransactions, isFetching } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey,
     queryFn: () => listTransactions(filters),
     initialData: useInitialData ? initialTransactions : undefined,
   });
+  const transactions = data ?? NO_TRANSACTIONS;
+  const isLoading = data === undefined;
 
   // No initialData: the server never pre-fetches the previous period, so
   // this is `undefined` (loading) until it resolves — SummaryCards
@@ -61,5 +69,5 @@ export function useTransactionsData(
     queryClient.invalidateQueries({ queryKey: ["credit-card-accounts"] });
   }, [queryClient]);
 
-  return { transactions, previousTransactions, invalidate, isFetching };
+  return { transactions, previousTransactions, invalidate, isFetching, isLoading };
 }
