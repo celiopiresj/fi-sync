@@ -26,7 +26,7 @@ export function registerInvoiceTools(server: McpServer) {
     {
       title: "Credit-card invoices",
       description:
-        "Credit-card invoices with total, paid and remaining amounts and status (OPEN, CLOSED, PARTIALLY_PAID, PAID).",
+        "Invoices of active credit cards (disabled cards are left out) with total, paid and remaining amounts and status (OPEN, CLOSED, PARTIALLY_PAID, PAID).",
       inputSchema: {
         accountId: z.string().optional().describe("One credit-card account; omit for every card."),
         status: z.enum(["all", "OPEN", "CLOSED", "PARTIALLY_PAID", "PAID"]).optional(),

@@ -73,8 +73,9 @@ function deriveDisplayStatus(
 export async function getInvoiceFormOptions() {
   const userId = await requireUserId();
 
+  // Disabled cards are left out, same as their invoices (listInvoices).
   const accounts = await prisma.account.findMany({
-    where: { userId, type: "CREDIT_CARD" },
+    where: { userId, type: "CREDIT_CARD", status: "ACTIVE" },
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });
@@ -118,7 +119,9 @@ export async function listInvoices(filters: InvoiceFilters = {}) {
 
   const invoices = await prisma.invoice.findMany({
     where: {
-      account: { userId, type: "CREDIT_CARD" },
+      // A disabled card's invoices don't show anywhere this list feeds
+      // (invoices screen, home, wallet, MCP) — the owner's decision.
+      account: { userId, type: "CREDIT_CARD", status: "ACTIVE" },
       ...(filters.accountId ? { accountId: filters.accountId } : {}),
       ...(filters.period
         ? (() => {

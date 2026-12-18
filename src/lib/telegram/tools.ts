@@ -890,7 +890,8 @@ export function createFiSyncTools(userId: string) {
 
         const invoices = await prisma.invoice.findMany({
           where: {
-            account: { userId, type: "CREDIT_CARD" },
+            // Disabled cards' invoices are hidden, same as listInvoices.
+            account: { userId, type: "CREDIT_CARD", status: "ACTIVE" },
             ...(filter.accountId ? { accountId: filter.accountId } : {}),
           },
           include: {

@@ -231,6 +231,10 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   invoice yet). Use `sumInvoiceTransactionsTotal` /
   `sumPostedInvoiceTransactionsTotal` (`src/lib/invoice-total.ts`); the
   invoice status, payment and "Restante" keep using the full total.
+- **A disabled card's invoices don't appear.** `listInvoices` (invoices
+  screen, home, wallet, MCP), the invoices screen's card filter and the
+  Telegram invoice tool only read `CREDIT_CARD` accounts with
+  `status: ACTIVE`. The invoice detail page still opens by direct link.
 - **Changing a transaction's account or date must move its invoice
   link.** `TransactionInvoice` is written at creation; any edit that
   rewrites `accountId`/`date` in place calls `relinkTransactionInvoices`
