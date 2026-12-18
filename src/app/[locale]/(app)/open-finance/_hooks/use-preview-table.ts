@@ -2,14 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { matchesSearch } from "@/lib/normalize-search";
+import { enumCodec, stringCodec, useUrlState } from "@/hooks/use-url-state";
 import type { PreviewDirection, PreviewRow } from "../_types/types";
 import { matchesDirection } from "../_lib/preview-money";
 import { EMPTY_PREVIEW_ROWS } from "../_constants/constants";
 
 export function usePreviewTable(rows: PreviewRow[] = EMPTY_PREVIEW_ROWS) {
   const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
-  const [search, setSearch] = useState("");
-  const [direction, setDirection] = useState<PreviewDirection>("all");
+  // Both live in the URL so a reload keeps them.
+  const [search, setSearch] = useUrlState("q", stringCodec, "");
+  const [direction, setDirection] = useUrlState<PreviewDirection>(
+    "direction",
+    enumCodec<PreviewDirection>(["all", "income", "expense"]),
+    "all",
+  );
 
   const filteredRows = useMemo(() => {
     return rows.filter((row) => {

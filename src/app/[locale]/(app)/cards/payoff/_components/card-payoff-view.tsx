@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import {
+  enumCodec,
+  optionalStringCodec,
+  stringListCodec,
+  useUrlState,
+} from "@/hooks/use-url-state";
 import { useTranslations } from "next-intl";
 import { CreditCardIcon } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/screen/page-header";
@@ -13,9 +19,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
-import { DEFAULT_SCOPE } from "../_constants/constants";
+import { DEFAULT_SCOPE, NO_PEOPLE } from "../_constants/constants";
 import { useCardPayoffData } from "../_hooks/use-card-payoff-data";
-import type { CardPayoffFilters, PayoffScope } from "../_schema/schema";
+import {
+  payoffScopeValues,
+  type CardPayoffFilters,
+  type PayoffScope,
+} from "../_schema/schema";
 import type { CardPayoff, CardPayoffOptions } from "../_types/types";
 import { PayoffFilters } from "./payoff-filters";
 import { PayoffKpis } from "./payoff-kpis";
@@ -32,12 +42,18 @@ type CardPayoffViewProps = {
 export function CardPayoffView({ options, initialPayoff }: CardPayoffViewProps) {
   const t = useTranslations("scrn-card-payoff");
 
-  const [accountId, setAccountId] = useState<string | undefined>(undefined);
-  const [personIds, setPersonIds] = useState<string[]>([]);
-  const [scope, setScope] = useState<PayoffScope>(DEFAULT_SCOPE);
+  // All four live in the URL so a reload keeps them; a restored value
+  // makes isDefaultFilters false and the view fetches on its own.
+  const [accountId, setAccountId] = useUrlState("account", optionalStringCodec, undefined);
+  const [personIds, setPersonIds] = useUrlState("people", stringListCodec, NO_PEOPLE);
+  const [scope, setScope] = useUrlState<PayoffScope>(
+    "scope",
+    enumCodec<PayoffScope>(payoffScopeValues),
+    DEFAULT_SCOPE,
+  );
   // Unset until the user moves the stepper — the server then starts from
   // the earliest invoice still owing anything for the current filters.
-  const [fromMonth, setFromMonth] = useState<string | undefined>(undefined);
+  const [fromMonth, setFromMonth] = useUrlState("from", optionalStringCodec, undefined);
 
   const filters: CardPayoffFilters = useMemo(
     () => ({ accountId, personIds, scope, fromMonth }),

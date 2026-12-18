@@ -52,7 +52,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageHeader } from "@/components/screen/page-header";
 import { KpiCard, KpiGrid } from "@/components/screen/kpi-card";
 import { SearchInput } from "@/components/screen/search-input";
-import { ViewModeToggle, type ViewMode } from "@/components/screen/view-mode-toggle";
+import { ViewModeToggle, viewModeCodec } from "@/components/screen/view-mode-toggle";
+import { enumCodec, stringCodec, useUrlState } from "@/hooks/use-url-state";
 import { PersonSheet } from "./form/person-sheet";
 import { DeleteDialog } from "./delete-dialog";
 import type { PersonFormValues } from "../_schema/schema";
@@ -71,6 +72,7 @@ import {
 } from "../_lib/people-list";
 import {
   BALANCE_STATUS_BADGE,
+  BALANCE_STATUS_FILTERS,
   BALANCE_STATUS_TEXT,
 } from "../_constants/constants";
 import { WhatsAppPreviewDialog } from "./whatsapp-preview-dialog";
@@ -98,9 +100,14 @@ export function PeopleView({ initialPeople }: PeopleViewProps) {
   const [dialogState, setDialogState] = useState<DialogState>(null);
   const [deletingPerson, setDeletingPerson] = useState<PersonRow | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [searchText, setSearchText] = useState("");
-  const [statusFilter, setStatusFilter] = useState<BalanceStatusFilter>("all");
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  // Toolbar state lives in the URL so a reload keeps it.
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
+  const [statusFilter, setStatusFilter] = useUrlState<BalanceStatusFilter>(
+    "status",
+    enumCodec<BalanceStatusFilter>(BALANCE_STATUS_FILTERS),
+    "all",
+  );
+  const [viewMode, setViewMode] = useUrlState("view", viewModeCodec, "cards");
   const [chargingPersonId, setChargingPersonId] = useState<string | null>(null);
   const [chargePreview, setChargePreview] = useState<{
     statement: NonNullable<PersonStatement>;

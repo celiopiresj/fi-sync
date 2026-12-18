@@ -45,6 +45,18 @@ import { formatGroupDateHeader } from "../_lib/format-group-date";
 import { formatSignedAmount } from "../_lib/format-signed-amount";
 import { accountIdForKind, resolveAccountKind } from "../_lib/account-kind";
 import {
+  DEFAULT_SHEET_FILTERS,
+  SHEET_FILTER_PARAMS,
+  sanitizeSheetFilters,
+  serverSeededSheetFilters,
+} from "../_lib/url-filters";
+import {
+  monthCodec,
+  stringCodec,
+  useUrlFilters,
+  useUrlState,
+} from "@/hooks/use-url-state";
+import {
   ALL_CARDS_ACCOUNT_FILTER,
   ALL_NON_CARD_ACCOUNTS_FILTER,
   isAccountGroupFilter,
@@ -189,39 +201,29 @@ export function TransactionsView({
   // below, so FiltersSheet's own "Limpar filtros" can't accidentally
   // wipe out the period or search the user has set elsewhere on the
   // screen — see the SheetFilters comment in _types/types.ts.
-  // `?month=yyyy-MM` (set by the projections screen's "Ver extrato"
-  // link) opens the screen already scoped to that month instead of the
-  // current one — page.tsx's own initial fetch mirrors this same
-  // resolution so the two can't disagree on what "the default" is.
-  // `?person=`/`?category=`/`?type=`/`?account=` (set the same way
-  // `?month=` is — the projections screen's "Ver extrato" link,
-  // tasks/016, and the account detail screen's per-person rows) seed the
-  // sheet's own filters too, so a link can open the screen already
-  // scoped to a specific person/category/account/income-or-expense
-  // instead of just the month.
+  // Period, sheet filters and search all live in the URL (see
+  // src/hooks/use-url-state.ts) so a reload keeps them. `?month=yyyy-MM`,
+  // `?person=`, `?category=`, `?type=` and `?account=` are also how other
+  // screens link here already scoped (the projections screen's "Ver
+  // extrato", the account detail screen's per-person rows). Débito is the
+  // default tab; an explicit `?account=` wins over it, and the tab that
+  // shows active is derived from whatever accountId ends up here
+  // (resolveAccountKind below).
   const searchParams = useSearchParams();
+  const [defaultPeriod] = useState(currentPeriod);
+  // What page.tsx fetched for initialTransactions — isDefaultFilters
+  // below only trusts that seed while the screen still matches it.
   const [initialPeriod] = useState(
-    () => parsePeriodKey(searchParams.get("month")) ?? currentPeriod(),
+    () => parsePeriodKey(searchParams.get("month")) ?? defaultPeriod,
   );
-  const [period, setPeriod] = useState<Period>(initialPeriod);
-  const [initialSheetFilters] = useState<SheetFilters>(() => {
-    const personId = searchParams.get("person") ?? undefined;
-    const categoryId = searchParams.get("category") ?? undefined;
-    const typeParam = searchParams.get("type");
-    const type =
-      typeParam === "income" || typeParam === "expenses" ? typeParam : undefined;
-    // Débito is the screen's default tab (see the accountKind toggle
-    // below) — page.tsx's own initial fetch mirrors this exact same
-    // default so the cache seed stays valid (same reasoning as
-    // isDefaultFilters' own comment). An explicit `?account=` wins over
-    // it: the tab that shows active is derived from whatever accountId
-    // ends up here (resolveAccountKind below), so a card account linked
-    // to opens on Crédito without needing its own param.
-    const accountId = searchParams.get("account") || ALL_NON_CARD_ACCOUNTS_FILTER;
-    return { personId, categoryId, type, accountId };
-  });
-  const [sheetFilters, setSheetFilters] = useState<SheetFilters>(initialSheetFilters);
-  const [searchText, setSearchText] = useState("");
+  const [initialSheetFilters] = useState(() => serverSeededSheetFilters(searchParams));
+  const [period, setPeriod] = useUrlState<Period>("month", monthCodec, defaultPeriod);
+  const [sheetFilters, setSheetFilters] = useUrlFilters<SheetFilters>(
+    SHEET_FILTER_PARAMS,
+    DEFAULT_SHEET_FILTERS,
+    sanitizeSheetFilters,
+  );
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Derived from `sheetFilters.accountId` (never its own separate state)

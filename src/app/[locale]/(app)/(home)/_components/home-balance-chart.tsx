@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
+import { enumCodec, useUrlState } from "@/hooks/use-url-state";
 import { useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -48,7 +49,8 @@ type HomeBalanceChartProps = {
 export function HomeBalanceChart({ monthlyTrend }: HomeBalanceChartProps) {
   const t = useTranslations("scrn-home");
   const isMobile = useIsMobile();
-  const [range, setRange] = useState<Range>("6");
+  // `?range=` so a reload keeps the chosen window.
+  const [range, setRange] = useUrlState<Range>("range", enumCodec<Range>(["6", "12"]), "6");
   const hatchId = `expenses-hatch-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
 
   // monthlyTrend already covers the full 12-month window server-side —

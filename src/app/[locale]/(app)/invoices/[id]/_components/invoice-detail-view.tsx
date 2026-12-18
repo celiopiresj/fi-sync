@@ -38,6 +38,12 @@ import {
   MobileInvoiceTransactionFiltersTrigger,
 } from "./invoice-transaction-filters-sheet";
 import { useSortGroupingMode } from "../_hooks/use-sort-grouping-mode";
+import { stringCodec, useUrlFilters, useUrlState } from "@/hooks/use-url-state";
+import {
+  DEFAULT_INVOICE_TRANSACTION_FILTERS,
+  INVOICE_TRANSACTION_FILTER_PARAMS,
+  sanitizeInvoiceTransactionFilters,
+} from "../_lib/url-filters";
 import { useInvoiceDetailInvalidation } from "../_hooks/use-invoice-detail-invalidation";
 import {
   InvoiceStatusBadge,
@@ -149,9 +155,15 @@ export function InvoiceDetailView({
     installmentNumber: number;
     installmentCount: number;
   } | null>(null);
-  const [searchText, setSearchText] = useState("");
-  const [selectedCardId, setSelectedCardId] = useState("");
-  const [filters, setFilters] = useState<InvoiceTransactionFilters>({});
+  // Search, card tab and sheet filters live in the URL so a reload keeps
+  // them (src/hooks/use-url-state.ts).
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
+  const [selectedCardId, setSelectedCardId] = useUrlState("card", stringCodec, "");
+  const [filters, setFilters] = useUrlFilters<InvoiceTransactionFilters>(
+    INVOICE_TRANSACTION_FILTER_PARAMS,
+    DEFAULT_INVOICE_TRANSACTION_FILTERS,
+    sanitizeInvoiceTransactionFilters,
+  );
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [sortGroupingMode, setSortGroupingMode] = useSortGroupingMode();

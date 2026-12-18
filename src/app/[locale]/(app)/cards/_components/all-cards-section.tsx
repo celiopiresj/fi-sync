@@ -2,8 +2,9 @@
 
 import {
   ViewModeToggle,
-  type ViewMode,
+  viewModeCodec,
 } from "@/components/screen/view-mode-toggle";
+import { enumCodec, useUrlState } from "@/hooks/use-url-state";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -16,7 +17,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CreditCardIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { CreditCardAccountRow } from "../_types/types";
 import { CardTable } from "./card-table";
 import { CardTile } from "./card-tile";
@@ -45,8 +46,13 @@ export function AllCardsSection({
   onDelete,
 }: AllCardsSectionProps) {
   const t = useTranslations("scrn-cards");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  // Both live in the URL so a reload keeps them.
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>(
+    "status",
+    enumCodec<StatusFilter>(["all", "active", "disabled"]),
+    "all",
+  );
+  const [viewMode, setViewMode] = useUrlState("view", viewModeCodec, "cards");
 
   const activeCount = accounts.filter(
     (account) => account.status === "ACTIVE",

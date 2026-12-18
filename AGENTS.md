@@ -235,6 +235,22 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   link.** `TransactionInvoice` is written at creation; any edit that
   rewrites `accountId`/`date` in place calls `relinkTransactionInvoices`
   (`src/lib/invoice-relink.ts`) for the rows that actually changed.
+- **Screen filters live in the URL.** Every piece of screen state the
+  user would expect to survive a reload belongs in the query string:
+  the period/month, filters, search text, status tabs, view mode
+  (cards/list), chart ranges. Use `useUrlState` (one value per param)
+  or `useUrlFilters` (a filter object, one param per field) from
+  `src/hooks/use-url-state.ts` instead of `useState`, with the codecs
+  there (`monthCodec` for a `{ year, month }` period as `?month=yyyy-MM`,
+  `enumCodec`, `stringCodec`, `optionalStringCodec`, `stringListCodec`;
+  `viewModeCodec` from `view-mode-toggle.tsx`). Reuse the common
+  names: `month`, `q` (search), `status`, `view`, `type`, `account`,
+  `person`, `category`. Defaults stay out of the URL; validate enum
+  values when reading them. When `page.tsx` seeds the first fetch with
+  the defaults, a value restored from the URL must make the view's
+  `isDefaultFilters` false so it fetches on its own instead of trusting
+  that seed. Transient state stays in `useState`: open dialogs/sheets,
+  row selection, a popover's own search box.
 - Keep styling in Tailwind utility classes; avoid introducing a second styling
   system (CSS-in-JS, separate CSS modules) unless there's a specific need.
 - **A breakpoint override on a Radix-based primitive (Sheet, Drawer, and

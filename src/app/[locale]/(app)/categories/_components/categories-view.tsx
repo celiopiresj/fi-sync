@@ -5,8 +5,9 @@ import { PageHeader } from "@/components/screen/page-header";
 import { SearchInput } from "@/components/screen/search-input";
 import {
   ViewModeToggle,
-  type ViewMode,
+  viewModeCodec,
 } from "@/components/screen/view-mode-toggle";
+import { enumCodec, stringCodec, useUrlState } from "@/hooks/use-url-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -91,9 +92,14 @@ export function CategoriesView({ data }: CategoriesViewProps) {
   const t = useTranslations("scrn-categories");
   const mutations = useCategoryMutations();
 
-  const [filterType, setFilterType] = useState<FilterType>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  // Toolbar state lives in the URL so a reload keeps it.
+  const [filterType, setFilterType] = useUrlState<FilterType>(
+    "type",
+    enumCodec<FilterType>(["all", "EXPENSE", "INCOME", "INVESTMENT", "LOAN", "CARD_PAYMENT"]),
+    "all",
+  );
+  const [searchQuery, setSearchQuery] = useUrlState("q", stringCodec, "");
+  const [viewMode, setViewMode] = useUrlState("view", viewModeCodec, "cards");
 
   const [dialogState, setDialogState] = useState<{
     mode: "create" | "edit";

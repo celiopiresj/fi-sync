@@ -18,3 +18,6 @@ export const ALERT_THRESHOLD_DANGER = 100;
 
 // Number of months to use when computing average-based budget suggestions.
 export const SUGGESTION_MONTHS_COUNT = 3;
+
+// Every value the toolbar's status filter accepts from the URL.
+export const ITEMS_FILTERS = ["all", "exceeded", "within"] as const;

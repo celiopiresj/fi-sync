@@ -3,6 +3,12 @@
 import { matchesSearch } from "@/lib/normalize-search";
 
 import { useMemo, useState } from "react";
+import {
+  enumCodec,
+  optionalStringCodec,
+  stringCodec,
+  useUrlState,
+} from "@/hooks/use-url-state";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { DotsThreeIcon, HandCoinsIcon, PlusIcon } from "@phosphor-icons/react";
@@ -75,9 +81,15 @@ export function LoansView({ initialLoans, people, accounts }: LoansViewProps) {
   const [dialogState, setDialogState] = useState<DialogState>(null);
   const [deletingLoan, setDeletingLoan] = useState<LoanRow | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [personId, setPersonId] = useState<string | undefined>(undefined);
-  const [searchText, setSearchText] = useState("");
-  const [statusTab, setStatusTab] = useState<StatusTab>("active");
+  // Filters live in the URL so a reload keeps them; a restored person
+  // makes isDefaultFilters false and the view fetches on its own.
+  const [personId, setPersonId] = useUrlState("person", optionalStringCodec, undefined);
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
+  const [statusTab, setStatusTab] = useUrlState<StatusTab>(
+    "status",
+    enumCodec<StatusTab>(["active", "settled"]),
+    "active",
+  );
 
   function money(value: number) {
     return format.number(value, { style: "currency", currency: "BRL" });

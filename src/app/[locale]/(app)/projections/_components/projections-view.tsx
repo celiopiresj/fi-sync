@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/screen/page-header";
 import { KpiCard, KpiGrid } from "@/components/screen/kpi-card";
-import { ViewModeToggle, type ViewMode } from "@/components/screen/view-mode-toggle";
+import { ViewModeToggle, viewModeCodec } from "@/components/screen/view-mode-toggle";
+import { enumCodec, useUrlState } from "@/hooks/use-url-state";
 import { monthKeyToDate } from "../_lib/projection-month";
 import { useProjectionsData } from "../_hooks/use-projections-data";
 import {
   DEFAULT_MONTHS_AHEAD,
+  MONTHS_AHEAD_OPTIONS,
   type MonthsAheadOption,
 } from "../_constants/constants";
 import { ProjectionPeriodToggle } from "./projection-period-toggle";
@@ -25,10 +27,14 @@ export function ProjectionsView({ initialProjections }: ProjectionsViewProps) {
   const t = useTranslations("scrn-projections");
   const format = useFormatter();
 
-  const [monthsAhead, setMonthsAhead] = useState<MonthsAheadOption>(
+  // Kept in the URL so a reload keeps them; page.tsx seeds only the
+  // default horizon, so a restored `?months=` just fetches on its own.
+  const [monthsAhead, setMonthsAhead] = useUrlState<MonthsAheadOption>(
+    "months",
+    enumCodec<MonthsAheadOption>(MONTHS_AHEAD_OPTIONS),
     DEFAULT_MONTHS_AHEAD,
   );
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  const [viewMode, setViewMode] = useUrlState("view", viewModeCodec, "cards");
 
   const { projections } = useProjectionsData(
     monthsAhead,

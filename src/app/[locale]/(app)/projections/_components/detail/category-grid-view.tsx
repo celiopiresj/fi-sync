@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { enumCodec, useUrlState } from "@/hooks/use-url-state";
 import { useFormatter, useTranslations } from "next-intl";
 import { invoiceStatusKey } from "../../_lib/invoice-status";
 import {
@@ -87,7 +88,12 @@ export function CategoryGridView({
   const format = useFormatter();
 
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
-  const [fixedFilter, setFixedFilter] = useState<"all" | "main" | "others">("all");
+  // `?fixed=` so a reload keeps the chosen filter.
+  const [fixedFilter, setFixedFilter] = useUrlState<"all" | "main" | "others">(
+    "fixed",
+    enumCodec<"all" | "main" | "others">(["all", "main", "others"]),
+    "all",
+  );
 
   function money(value: number, showSign = false) {
     const formatted = format.number(Math.abs(value), {

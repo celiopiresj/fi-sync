@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { enumCodec, useUrlState } from "@/hooks/use-url-state";
 import { todayCalendarDate } from "@/lib/date";
 import { importMonths } from "@/lib/open-finance/months";
 import { useMarkExisting, useOpenFinanceMonthCounts, useOpenFinanceTransactions } from "./use-open-finance";
@@ -10,7 +11,9 @@ import type { PreviewRow, Source } from "../_types/types";
 
 export function usePreviewReview(source: Source) {
   const [months] = useState(() => importMonths(source.fromDate ?? todayCalendarDate(), todayCalendarDate(), source.type));
-  const [month, setMonth] = useState(months[0]);
+  // `?month=` so a reload keeps the month under review; a value outside
+  // this source's import window falls back to the first month.
+  const [month, setMonth] = useUrlState("month", enumCodec(months), months[0]);
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   const [queue, setQueue] = useState<PreviewRow[]>([]);
   const query = useOpenFinanceTransactions(source.id, month, cursors[cursors.length - 1]);

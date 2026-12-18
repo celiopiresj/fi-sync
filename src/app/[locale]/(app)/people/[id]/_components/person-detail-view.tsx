@@ -51,6 +51,7 @@ import {
 } from "../../_lib/person-avatar";
 import { joinPersonPhone } from "../../_lib/phone";
 import { usePersonStatement } from "../_hooks/use-person-statement";
+import { monthCodec, useUrlState } from "@/hooks/use-url-state";
 import type { PersonStatement, StatementPeriod } from "../_types/types";
 // this reuses the exact same forms/sheets and their installment/
 // invoice-resolution/recurrence-conversion logic rather than
@@ -127,9 +128,10 @@ export function PersonDetailView({
   // period (see page.tsx), so usePersonStatement needs to know whether
   // `period` still matches it before reusing it as `initialData` for a
   // different period's own query key. Same split as invoices-view.tsx's
-  // own initialPeriod/period.
+  // own initialPeriod/period. `period` itself lives in the URL
+  // (`?month=`) so a reload keeps the month being viewed.
   const [initialPeriod] = useState(() => currentStatementPeriod());
-  const [period, setPeriod] = useState<StatementPeriod>(initialPeriod);
+  const [period, setPeriod] = useUrlState<StatementPeriod>("month", monthCodec, initialPeriod);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [dialogState, setDialogState] = useState<DialogState>(null);
   // True while a clicked row's full Transaction is being fetched (see

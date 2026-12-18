@@ -18,3 +18,7 @@ export type BudgetFormOptions = Awaited<
 
 export type CategoryOption = BudgetFormOptions["categories"][number];
 export type GroupOption = BudgetFormOptions["groups"][number];
+
+// The toolbar's status filter (`?status=`) — every budget item, only
+// the over-limit ones, or only the within-limit ones.
+export type ItemsFilter = "all" | "exceeded" | "within";

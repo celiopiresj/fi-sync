@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { enumCodec, useUrlState } from "@/hooks/use-url-state";
 import type { ProjectionDetail, DetailViewMode } from "../_types/types";
 
 export function useProjectionSimulation(detail: ProjectionDetail) {
-  const [viewMode, setViewMode] = useState<DetailViewMode>("category");
+  // `?view=` so a reload keeps the chosen breakdown.
+  const [viewMode, setViewMode] = useUrlState<DetailViewMode>(
+    "view",
+    enumCodec<DetailViewMode>(["category", "timeline"]),
+    "category",
+  );
 
   const receivables = detail.receivablesBreakdown;
   const cards = detail.cardsBreakdown;

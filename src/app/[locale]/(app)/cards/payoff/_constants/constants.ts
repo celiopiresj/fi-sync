@@ -9,3 +9,7 @@ export const ALL_VALUE = "__all__";
 // not just the installments. page.tsx's initial fetch relies on the
 // server applying this same default when no scope is passed.
 export const DEFAULT_SCOPE: PayoffScope = "all";
+
+// The people filter's default (everyone) — one shared empty array so the
+// URL-backed state has a stable default.
+export const NO_PEOPLE: string[] = [];

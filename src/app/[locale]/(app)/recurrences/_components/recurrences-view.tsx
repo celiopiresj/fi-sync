@@ -53,6 +53,12 @@ import { DATE_ONLY_FORMAT_OPTIONS } from "@/lib/date";
 import { formatSignedAmount } from "../_lib/format-signed-amount";
 import { accountIdForKind, resolveAccountKind } from "../_lib/account-kind";
 import {
+  DEFAULT_RECURRENCE_FILTERS,
+  RECURRENCE_FILTER_PARAMS,
+  sanitizeRecurrenceFilters,
+} from "../_lib/url-filters";
+import { stringCodec, useUrlFilters, useUrlState } from "@/hooks/use-url-state";
+import {
   ALL_NON_CARD_ACCOUNTS_FILTER,
   isAccountGroupFilter,
 } from "../_constants/constants";
@@ -144,10 +150,15 @@ export function RecurrencesView({
   // directly into the header search box.
   // Débito is the screen's default tab — page.tsx's own initial fetch
   // passes this exact same accountId so the cache seed stays valid.
-  const [sheetFilters, setSheetFilters] = useState<RecurrenceSheetFilters>({
-    accountId: ALL_NON_CARD_ACCOUNTS_FILTER,
-  });
-  const [searchText, setSearchText] = useState("");
+  // Both live in the URL so a reload keeps them (src/hooks/use-url-state.ts);
+  // isDefaultFilters below already compares the actual values, so a
+  // restored filter just makes the view fetch on its own.
+  const [sheetFilters, setSheetFilters] = useUrlFilters<RecurrenceSheetFilters>(
+    RECURRENCE_FILTER_PARAMS,
+    DEFAULT_RECURRENCE_FILTERS,
+    sanitizeRecurrenceFilters,
+  );
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Derived from `sheetFilters.accountId` (never its own state) so the

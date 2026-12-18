@@ -6,8 +6,16 @@ import { PageHeader, PeriodStepper } from "@/components/screen/page-header";
 import { SearchInput } from "@/components/screen/search-input";
 import {
   ViewModeToggle,
-  type ViewMode,
+  viewModeCodec,
 } from "@/components/screen/view-mode-toggle";
+import {
+  enumCodec,
+  monthCodec,
+  optionalStringCodec,
+  stringCodec,
+  useUrlState,
+} from "@/hooks/use-url-state";
+import { INVOICE_STATUS_FILTERS } from "../_constants/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -99,13 +107,20 @@ export function InvoicesView({
   const format = useFormatter();
   const router = useRouter();
 
+  // Period and filters live in the URL so a reload keeps them. page.tsx
+  // seeds only the current month with no card, so a restored value makes
+  // isDefaultFilters false and the view fetches on its own.
   const [initialPeriod] = useState(() => currentInvoicePeriod());
-  const [period, setPeriod] = useState<InvoicePeriod>(initialPeriod);
-  const [accountId, setAccountId] = useState<string | undefined>(undefined);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [searchText, setSearchText] = useState("");
+  const [period, setPeriod] = useUrlState<InvoicePeriod>("month", monthCodec, initialPeriod);
+  const [accountId, setAccountId] = useUrlState("account", optionalStringCodec, undefined);
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>(
+    "status",
+    enumCodec<StatusFilter>(INVOICE_STATUS_FILTERS),
+    "all",
+  );
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  const [viewMode, setViewMode] = useUrlState("view", viewModeCodec, "cards");
   const [payingInvoice, setPayingInvoice] = useState<InvoiceRow | null>(null);
 
   function money(value: number) {

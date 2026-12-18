@@ -13,8 +13,14 @@ import { PageHeader, PeriodStepper } from "@/components/screen/page-header";
 import { SearchInput } from "@/components/screen/search-input";
 import {
   ViewModeToggle,
-  type ViewMode,
+  viewModeCodec,
 } from "@/components/screen/view-mode-toggle";
+import {
+  enumCodec,
+  monthCodec,
+  stringCodec,
+  useUrlState,
+} from "@/hooks/use-url-state";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -39,6 +45,7 @@ import { toast } from "sonner";
 import {
   ALERT_THRESHOLD_DANGER,
   ALERT_THRESHOLD_WARNING,
+  ITEMS_FILTERS,
 } from "../_constants/constants";
 import { useBudgetData } from "../_hooks/use-budget-data";
 import { useBudgetMutations } from "../_hooks/use-budget-mutations";
@@ -47,6 +54,7 @@ import type {
   BudgetWithSpending,
   CategoryOption,
   GroupOption,
+  ItemsFilter,
 } from "../_types/types";
 import { BudgetGroupSection } from "./budget-group-section";
 import { BudgetSheet } from "./form/budget-sheet";
@@ -54,8 +62,6 @@ import { CopyPreviousConfirmDialog } from "./form/copy-previous-confirm-dialog";
 import { GroupManagerDialog } from "./form/group-manager-dialog";
 import { SuggestLimitsConfirmDialog } from "./form/suggest-limits-confirm-dialog";
 import { SummaryCards } from "./summary-cards";
-
-type ItemsFilter = "all" | "exceeded" | "within";
 
 type BudgetsViewProps = {
   initialBudget: BudgetWithSpending | null;
@@ -71,8 +77,10 @@ export function BudgetsView({
   const t = useTranslations("scrn-budgets");
   const format = useFormatter();
 
+  // page.tsx seeds the current month; a `?month=` restored from the URL
+  // makes isDefaultFilters false and the view fetches that month itself.
   const [initialPeriod] = useState(() => currentPeriod());
-  const [period, setPeriod] = useState<Period>(initialPeriod);
+  const [period, setPeriod] = useUrlState<Period>("month", monthCodec, initialPeriod);
 
   const { from } = useMemo(() => periodRange(period), [period]);
   const monthKey = from.slice(0, 7); // "yyyy-MM"
@@ -111,9 +119,14 @@ export function BudgetsView({
 
   // Toolbar state — search/status filter narrow which items render below;
   // viewMode (default "cards") picks BudgetGroupSection's item layout.
-  const [searchText, setSearchText] = useState("");
-  const [itemsFilter, setItemsFilter] = useState<ItemsFilter>("all");
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  // All three live in the URL so a reload keeps them.
+  const [searchText, setSearchText] = useUrlState("q", stringCodec, "");
+  const [itemsFilter, setItemsFilter] = useUrlState<ItemsFilter>(
+    "status",
+    enumCodec<ItemsFilter>(ITEMS_FILTERS),
+    "all",
+  );
+  const [viewMode, setViewMode] = useUrlState("view", viewModeCodec, "cards");
 
   // Format the period label for the stepper
   const periodStartDate = useMemo(() => parseCalendarDate(from), [from]);

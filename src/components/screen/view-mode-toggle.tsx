@@ -1,10 +1,15 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
+import { enumCodec } from "@/hooks/use-url-state";
 import { ListIcon, SquaresFourIcon } from "@phosphor-icons/react";
 
 // The cards/list segmented control repeated in invoices/people/budgets —
 // each copy-pasted the same `ToggleGroup variant="tabs"` markup.
 export type ViewMode = "cards" | "list";
+
+// `?view=` on every screen that has this toggle (useUrlState), so the
+// chosen layout survives a reload.
+export const viewModeCodec = enumCodec<ViewMode>(["cards", "list"]);
 
 type ViewModeToggleProps = {
   value: ViewMode;

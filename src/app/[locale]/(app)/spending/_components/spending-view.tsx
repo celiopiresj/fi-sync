@@ -34,6 +34,12 @@ import {
 } from "../../transactions/_lib/period";
 import { accountIdForKind } from "../../transactions/_lib/account-kind";
 import { useSpendingData } from "../_hooks/use-spending-data";
+import {
+  enumCodec,
+  monthCodec,
+  optionalStringCodec,
+  useUrlState,
+} from "@/hooks/use-url-state";
 import type { AccountKind, CategoryBreakdown, PersonOption } from "../_types/types";
 
 type SpendingViewProps = {
@@ -48,10 +54,17 @@ export function SpendingView({ initialBreakdown, people }: SpendingViewProps) {
   const t = useTranslations("scrn-spending");
   const format = useFormatter();
 
+  // Kept in the URL so a reload keeps them; page.tsx seeds only the
+  // defaults, so a restored value just makes the view fetch on its own
+  // (isDefaultFilters below).
   const [initialPeriod] = useState(() => currentPeriod());
-  const [period, setPeriod] = useState<Period>(initialPeriod);
-  const [accountKind, setAccountKind] = useState<AccountKind>(INITIAL_ACCOUNT_KIND);
-  const [personId, setPersonId] = useState<string | undefined>(undefined);
+  const [period, setPeriod] = useUrlState<Period>("month", monthCodec, initialPeriod);
+  const [accountKind, setAccountKind] = useUrlState<AccountKind>(
+    "kind",
+    enumCodec<AccountKind>(["debit", "credit"]),
+    INITIAL_ACCOUNT_KIND,
+  );
+  const [personId, setPersonId] = useUrlState("person", optionalStringCodec, undefined);
 
   const { from, to } = useMemo(() => periodRange(period), [period]);
   const accountId = accountIdForKind(accountKind);
