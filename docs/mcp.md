@@ -62,7 +62,7 @@ daquela tela. São 84 ferramentas:
 | Cartões | `list_credit_cards`, `create_credit_card`, `update_credit_card`, `delete_credit_card`, `toggle_credit_card_status`, `toggle_physical_card_status`, `get_card_payoff_options`, `get_card_payoff` |
 | Faturas | `list_invoices`, `get_invoice`, `get_invoice_people_owed`, `get_payable_accounts`, `pay_invoice`, `update_invoice_payment_date` |
 | Categorias | `list_categories`, `create_category`, `update_category`, `delete_category` |
-| Pessoas | `list_people`, `get_person_statement`, `create_person`, `update_person`, `delete_person` |
+| Pessoas | `list_people`, `get_person_statement`, `get_person_statement_message`, `create_person`, `update_person`, `delete_person` |
 | Recorrências | `list_recurrences`, `create_recurrence`, `update_recurrence`, `delete_recurrence`, `extend_recurrence`, `advance_recurrence` |
 | Orçamentos | `get_budget`, `get_budget_options`, `suggest_budget_limits`, `create_budget`, `update_budget`, `copy_budget_from_previous_month`, `list_budget_groups`, `create_budget_group`, `rename_budget_group`, `delete_budget_group` |
 | Empréstimos | `get_loan_options`, `list_loans`, `get_loan`, `create_loan`, `update_loan`, `delete_loan`, `pay_loan_installment`, `settle_loan`, `undo_loan_payment` |
