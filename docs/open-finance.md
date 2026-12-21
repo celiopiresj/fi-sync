@@ -214,6 +214,22 @@ confirmá-lo.
 - Alterações posteriores do provedor não sobrescrevem lançamentos já
   processados nem apagam dados locais. Revisões são feitas no fi-sync.
 
+### Pelo MCP
+
+O dono também pode fazer a revisão por um cliente MCP (`/api/mcp`, ver
+`docs/mcp.md`); os outros usuários não veem essas ferramentas.
+`get_open_finance_overview` lista as conexões, as origens com o destino
+e os meses disponíveis; `list_open_finance_transactions` é a tabela de um
+mês (só o que ainda não foi processado, com a sugestão de vínculo);
+`get_open_finance_review` traz as transações para vincular e os dados
+originais; `process_open_finance_transaction` vincula (`match`), importa
+(`create`) ou ignora (`ignore`) um lançamento. As ferramentas chamam as
+mesmas Server Actions da tela, então valem as mesmas regras: confirmação
+explícita do usuário para cada lançamento, valores esperados da revisão
+conferidos de novo ao salvar (lançamento ou destino alterado é recusado),
+duplicatas bloqueadas e vínculo manual limitado a 45 dias. Conectar um
+banco e escolher destinos continuam só na tela.
+
 Desativar uma conexão bloqueia buscas e importações, preservando os
 lançamentos e seus comprovantes. Para reativar, conecte explicitamente
 pelo widget ou cadastre novamente o mesmo `itemId` na opção manual;

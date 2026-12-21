@@ -62,6 +62,7 @@ daquela tela. São 84 ferramentas:
 | Cartões | `list_credit_cards`, `create_credit_card`, `update_credit_card`, `delete_credit_card`, `toggle_credit_card_status`, `toggle_physical_card_status`, `get_card_payoff_options`, `get_card_payoff` |
 | Faturas | `list_invoices`, `get_invoice`, `get_invoice_people_owed`, `get_payable_accounts`, `pay_invoice`, `update_invoice_payment_date` |
 | Categorias | `list_categories`, `create_category`, `update_category`, `delete_category` |
+| Open Finance (só o dono) | `get_open_finance_overview`, `list_open_finance_transactions`, `get_open_finance_review`, `preview_open_finance_invoice`, `process_open_finance_transaction` |
 | Pessoas | `list_people`, `get_person_statement`, `get_person_statement_message`, `create_person`, `update_person`, `delete_person` |
 | Recorrências | `list_recurrences`, `create_recurrence`, `update_recurrence`, `delete_recurrence`, `extend_recurrence`, `advance_recurrence` |
 | Orçamentos | `get_budget`, `get_budget_options`, `suggest_budget_limits`, `create_budget`, `update_budget`, `copy_budget_from_previous_month`, `list_budget_groups`, `create_budget_group`, `rename_budget_group`, `delete_budget_group` |
@@ -74,8 +75,15 @@ preencheria, e só o que veio na chamada é sobrescrito. Os resultados
 saem compactos (`src/lib/mcp/shared.ts`): datas `YYYY-MM-DD`, sem cores e
 ícones.
 
-Fora do MCP, de propósito: Open Finance (restrito ao dono, e importar
-exige a revisão na tela), vincular Telegram, importar extrato por
+O Open Finance só aparece para o dono (`OPEN_FINANCE_USER_ID`): as
+ferramentas são registradas apenas quando o `sub` do token é o dono, e
+cada ação confere de novo (`requireOpenFinanceOwner` aceita o usuário do
+token só se for o dono). Pelo MCP o dono navega na tabela do banco e
+vincula, importa ou ignora cada lançamento, com as mesmas regras da tela
+(ver `docs/open-finance.md`). Conectar banco e escolher destinos
+continuam só na tela, porque o widget do Meu Pluggy precisa do navegador.
+
+Fora do MCP, de propósito: vincular Telegram, importar extrato por
 arquivo (o cliente MCP não envia arquivo) e login/senha. Lançamentos
 especiais (transferência, pagamento de fatura, parcela de empréstimo,
 saldo inicial, movimento de investimento) não são editados por

@@ -136,6 +136,13 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   and keep duplicate prevention and import receipts effective after edits.
   Show bank accounts and credit cards in separate groups based on the
   provider's `BANK`/`CREDIT` type, never guessed from a bank/card name.
+  The owner can also do this review over MCP
+  (`src/lib/mcp/open-finance/tools.ts`): those tools are registered only
+  when the token's user is the owner, and `requireOpenFinanceOwner`
+  accepts an acting user only if it is the owner. The same rules apply
+  there: an explicit confirmation per row, the review's expected values
+  checked again at save time. Connecting a bank and choosing destinations
+  stay on the screen (the widget needs a browser).
   Use the shared app background for this screen, without an additional
   tinted wrapper around the page content.
   Import destinations are editable preferences, not exclusive bank bindings.
@@ -155,8 +162,9 @@ pnpm dlx shadcn@latest add <component>   # e.g. button, dialog, input, table
   English model instructions, not UI text. Every screen is exposed: a
   new screen's `requireUserId()` checks `getActingUserId()` first, and
   its tools go in `src/lib/mcp/<screen>/tools.ts`, registered in
-  `src/lib/mcp/server.ts`. Telegram linking and Open Finance stay
-  session-only on purpose (no acting-user check). See `docs/mcp.md`.
+  `src/lib/mcp/server.ts`. Open Finance is exposed only to its owner
+  (see the Open Finance rule above). Telegram linking stays session-only
+  on purpose (no acting-user check). See `docs/mcp.md`.
   The connection must not keep dropping: the protected-resource
   metadata advertises `offline_access` (`src/lib/mcp/auth.ts`) so
   clients receive a refresh token. Never remove it.

@@ -6,6 +6,7 @@ import { registerCategoryTools } from "./categories/tools";
 import { registerInvestmentTools } from "./investments/tools";
 import { registerInvoiceTools } from "./invoices/tools";
 import { registerLoanTools } from "./loans/tools";
+import { registerOpenFinanceTools } from "./open-finance/tools";
 import { registerOverviewTools } from "./overview/tools";
 import { registerPeopleTools } from "./people/tools";
 import { registerRecurrenceTools } from "./recurrences/tools";
@@ -14,15 +15,20 @@ import { registerTransactionTools } from "./transactions/tools";
 // One fresh server per request (the endpoint is stateless — see
 // src/app/api/mcp/route.ts). Each screen exposed over MCP registers its
 // own tools from its own module, each calling that screen's Server
-// Actions. Deliberately left out: Open Finance (owner-only, and imports
-// need the on-screen review), Telegram linking, statement file import and
-// sign-in/account security.
+// Actions. Open Finance is registered only for its owner
+// (`openFinance`, see isOpenFinanceOwner): other users never see those
+// tools. Deliberately left out: Telegram linking, statement file import
+// and sign-in/account security.
 // `origin` is the app's public origin (see mcpPublicOrigin in the route):
 // the icon URLs must be absolute URLs a client can fetch without signing
 // in (the proxy leaves paths with a file extension public).
 // `iconDataUri` is the 48×48 icon inline (src/lib/mcp/icon.ts), for
 // clients that don't fetch icon URLs.
-export function createFiSyncMcpServer(origin: string, iconDataUri: string) {
+export function createFiSyncMcpServer(
+  origin: string,
+  iconDataUri: string,
+  options: { openFinance: boolean },
+) {
   const server = new McpServer(
     {
       name: "fi-sync",
@@ -52,5 +58,6 @@ export function createFiSyncMcpServer(origin: string, iconDataUri: string) {
   registerBudgetTools(server);
   registerLoanTools(server);
   registerInvestmentTools(server);
+  if (options.openFinance) registerOpenFinanceTools(server);
   return server;
 }

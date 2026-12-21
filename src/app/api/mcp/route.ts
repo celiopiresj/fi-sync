@@ -4,6 +4,7 @@ import { runAsUser } from "@/lib/auth/acting-user";
 import { getMcpAuth } from "@/lib/mcp/auth";
 import { getMcpIconDataUri } from "@/lib/mcp/icon";
 import { createFiSyncMcpServer } from "@/lib/mcp/server";
+import { isOpenFinanceOwner } from "@/lib/open-finance/access";
 
 // The fi-sync MCP server (Streamable HTTP, stateless). Every request
 // needs a Neon Auth OAuth access token issued for MCP_RESOURCE_URL; the
@@ -39,7 +40,9 @@ async function handle(request: Request): Promise<Response> {
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    const server = createFiSyncMcpServer(mcpPublicOrigin(request), await getMcpIconDataUri());
+    const server = createFiSyncMcpServer(mcpPublicOrigin(request), await getMcpIconDataUri(), {
+      openFinance: isOpenFinanceOwner(result.sub),
+    });
     await server.connect(transport);
     return runAsUser(result.sub, () =>
       transport.handleRequest(authedRequest, { authInfo: auth.toAuthInfo(result) }),
