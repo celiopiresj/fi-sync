@@ -82,7 +82,7 @@ export function RecentTransactions({
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 font-heading text-sm font-semibold tabular-nums",
+                    "shrink-0 font-heading text-sm font-semibold whitespace-nowrap tabular-nums",
                     transaction.amount < 0 ? "text-negative" : "text-positive",
                   )}
                 >

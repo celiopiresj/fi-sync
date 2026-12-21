@@ -101,7 +101,7 @@ export function ImportSourceStep({
               type="button"
               onClick={() => onSelectAccount(account.id)}
               className={cn(
-                "flex items-center gap-3 rounded-lg border p-3 text-left transition-colors",
+                "flex min-h-12 items-center gap-3 rounded-lg border p-3 text-left transition-colors",
                 isSelected
                   ? "border-primary bg-primary/5"
                   : "border-border hover:bg-accent/50",
@@ -115,9 +115,9 @@ export function ImportSourceStep({
                     : "bg-muted text-muted-foreground",
                 )}
               >
-                {createElement(icon, { className: "size-4.5" })}
+                {createElement(icon, { className: "size-4.5", "aria-hidden": true })}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
+              <span className="min-w-0 flex-1 break-words text-sm font-medium">
                 {account.name}
               </span>
             </button>
@@ -202,14 +202,14 @@ export function ImportSourceStep({
           {file ? (
             <div className="flex items-center gap-3 rounded-lg border border-border p-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                <FilePdfIcon className="size-4.5" />
+                <FilePdfIcon className="size-4.5" aria-hidden="true" />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
+              <span className="min-w-0 flex-1 break-words text-sm">{file.name}</span>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="shrink-0"
+                className="min-h-11 shrink-0 sm:min-h-0"
                 onClick={() => fileInputRef.current?.click()}
               >
                 {t("import.file.replace")}

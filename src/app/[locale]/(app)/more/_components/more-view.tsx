@@ -7,6 +7,7 @@ import { usePathname, useRouter, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { authClient } from "@/lib/auth/client";
 import { PageHeader } from "@/components/screen/page-header";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,11 +16,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  ArrowsClockwiseIcon,
+  BankIcon,
   CalculatorIcon,
   CaretRightIcon,
   ChartBarIcon,
   ChartPieSliceIcon,
-  ArrowsClockwiseIcon,
   GlobeIcon,
   MoonIcon,
   SignOutIcon,
@@ -44,37 +46,51 @@ type RowProps = {
 
 function RowIcon({ icon: Icon }: { icon: ComponentType<IconProps> }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-      <Icon className="size-4" />
+    <span
+      aria-hidden="true"
+      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground"
+    >
+      <Icon className="size-5" />
     </span>
   );
 }
 
 function RowContent({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col text-left">
-      <span className="text-sm font-medium">{title}</span>
-      {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
+    <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
+      <span className="break-words text-[15px] leading-snug font-medium text-foreground">
+        {title}
+      </span>
+      {subtitle && (
+        <span className="break-words text-[13px] leading-snug text-muted-foreground">
+          {subtitle}
+        </span>
+      )}
     </div>
   );
 }
 
 function NavRow({ icon, title, subtitle, href }: RowProps & { href: string }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-4 py-3">
+    <Link
+      href={href}
+      className="flex min-h-16 items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-muted/30 active:bg-muted/60"
+    >
       <RowIcon icon={icon} />
       <RowContent title={title} subtitle={subtitle} />
-      <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" />
+      <CaretRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
     </Link>
   );
 }
 
 type MoreViewProps = {
   overview: MoreOverview;
+  openFinanceEnabled?: boolean;
 };
 
-export function MoreView({ overview }: MoreViewProps) {
+export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps) {
   const t = useTranslations("scrn-more");
+  const tOpenFinance = useTranslations("scrn-open-finance");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const pathname = usePathname();
@@ -108,14 +124,14 @@ export function MoreView({ overview }: MoreViewProps) {
     .join(" · ");
 
   return (
-    <div className="mx-auto flex max-w-350 flex-col gap-5">
+    <div className="mx-auto flex max-w-350 flex-col gap-7">
       <PageHeader title={t("title")} />
 
-      <div className="flex flex-col gap-2">
-        <span className="px-1 text-xs font-medium text-muted-foreground uppercase">
+      <div className="flex flex-col gap-2.5">
+        <span className="px-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {t("groups.planning")}
         </span>
-        <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+        <Card className="gap-0 divide-y divide-border/70 py-0">
           <NavRow
             icon={ChartPieSliceIcon}
             title={t("rows.budgets.title")}
@@ -136,24 +152,33 @@ export function MoreView({ overview }: MoreViewProps) {
             subtitle={recurrencesSubtitle}
             href="/recurrences"
           />
-        </div>
+        </Card>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="px-1 text-xs font-medium text-muted-foreground uppercase">
+      <div className="flex flex-col gap-2.5">
+        <span className="px-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {t("groups.records")}
         </span>
-        <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+        <Card className="gap-0 divide-y divide-border/70 py-0">
           <NavRow icon={TagIcon} title={t("rows.categories.title")} href="/categories" />
           <NavRow icon={UsersThreeIcon} title={t("rows.people.title")} href="/people" />
-        </div>
+        </Card>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="px-1 text-xs font-medium text-muted-foreground uppercase">
+      <div className="flex flex-col gap-2.5">
+        <span className="px-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {t("groups.account")}
         </span>
-        <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+        <Card className="gap-0 divide-y divide-border/70 py-0">
+          {openFinanceEnabled && (
+            <NavRow
+              icon={BankIcon}
+              title={tOpenFinance("title")}
+              subtitle={tOpenFinance("subtitle")}
+              href="/open-finance"
+            />
+          )}
+
           <NavRow
             icon={TelegramLogoIcon}
             title={t("rows.telegram.title")}
@@ -165,12 +190,15 @@ export function MoreView({ overview }: MoreViewProps) {
             <DropdownMenuTrigger asChild disabled={!mounted}>
               <button
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 active:bg-muted/60"
+                className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-muted/30 active:bg-muted/60"
               >
                 <RowIcon icon={activeTheme === "dark" ? MoonIcon : SunIcon} />
                 <RowContent title={t("rows.theme.title")} />
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {tCommon(`theme.${activeTheme}`)}
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="whitespace-nowrap text-[13px] text-muted-foreground">
+                    {tCommon(`theme.${activeTheme}`)}
+                  </span>
+                  <CaretRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
                 </span>
               </button>
             </DropdownMenuTrigger>
@@ -189,12 +217,15 @@ export function MoreView({ overview }: MoreViewProps) {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 active:bg-muted/60"
+                className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-muted/30 active:bg-muted/60"
               >
                 <RowIcon icon={GlobeIcon} />
                 <RowContent title={t("rows.language.title")} />
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {tCommon(`language.${locale}`)}
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="whitespace-nowrap text-[13px] text-muted-foreground">
+                    {tCommon(`language.${locale}`)}
+                  </span>
+                  <CaretRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
                 </span>
               </button>
             </DropdownMenuTrigger>
@@ -215,14 +246,19 @@ export function MoreView({ overview }: MoreViewProps) {
           <button
             type="button"
             onClick={handleSignOut}
-            className="flex w-full items-center gap-3 px-4 py-3 text-negative"
+            className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3.5 text-negative transition-colors hover:bg-negative/5 active:bg-negative/10"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-negative/10 text-negative">
-              <SignOutIcon className="size-4" />
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-negative/10 text-negative"
+            >
+              <SignOutIcon className="size-5" />
             </span>
-            <span className="flex-1 text-left text-sm font-medium">{t("rows.signOut.title")}</span>
+            <span className="flex-1 text-left text-[15px] font-medium">
+              {t("rows.signOut.title")}
+            </span>
           </button>
-        </div>
+        </Card>
       </div>
     </div>
   );

@@ -170,7 +170,7 @@ function WhatsAppPreviewContent({
               aria-selected={activeTab === "preview"}
               onClick={() => setActiveTab("preview")}
               className={cn(
-                "flex h-9 grow cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors sm:h-7 sm:grow-0 sm:px-3",
+                "flex min-h-11 grow cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors sm:h-7 sm:min-h-0 sm:grow-0 sm:px-3",
                 activeTab === "preview"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -184,14 +184,14 @@ function WhatsAppPreviewContent({
               aria-selected={activeTab === "filter"}
               onClick={() => setActiveTab("filter")}
               className={cn(
-                "flex h-9 grow cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors sm:h-7 sm:grow-0 sm:px-3",
+                "flex min-h-11 grow cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors sm:h-7 sm:min-h-0 sm:grow-0 sm:px-3",
                 activeTab === "filter"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <span>{t("detail.whatsapp.tabFilter")}</span>
-              <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums text-muted-foreground">
+              <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
                 {selectedCount}/{totalItemCount}
               </span>
             </button>
@@ -202,7 +202,7 @@ function WhatsAppPreviewContent({
               <button
                 type="button"
                 onClick={handleSelectAll}
-                className="min-h-8 cursor-pointer font-medium text-primary hover:underline sm:min-h-0"
+                className="min-h-11 cursor-pointer px-1 font-medium text-primary hover:underline sm:min-h-0 sm:px-0"
               >
                 {t("detail.whatsapp.selectAll")}
               </button>
@@ -212,7 +212,7 @@ function WhatsAppPreviewContent({
               <button
                 type="button"
                 onClick={handleDeselectAll}
-                className="min-h-8 cursor-pointer text-muted-foreground hover:text-foreground hover:underline sm:min-h-0"
+                className="min-h-11 cursor-pointer px-1 text-muted-foreground hover:text-foreground hover:underline sm:min-h-0 sm:px-0"
               >
                 {t("detail.whatsapp.deselectAll")}
               </button>
@@ -244,7 +244,7 @@ function WhatsAppPreviewContent({
                     <label
                       key={movement.id}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between gap-3 rounded-md border p-2.5 transition-colors",
+                        "flex min-h-11 cursor-pointer items-start justify-between gap-3 rounded-md border p-2.5 transition-colors sm:min-h-0 sm:items-center",
                         checked
                           ? "border-border bg-card hover:bg-surface-1"
                           : "border-border/60 bg-surface-1/40 opacity-60 hover:opacity-100",
@@ -256,7 +256,7 @@ function WhatsAppPreviewContent({
                           onCheckedChange={() => toggleMovement(movement.id)}
                         />
                         <div className="flex min-w-0 flex-col">
-                          <span className="truncate text-xs font-medium sm:text-sm">
+                          <span className="break-words text-xs font-medium sm:text-sm">
                             {movement.description}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
@@ -267,7 +267,7 @@ function WhatsAppPreviewContent({
                           </span>
                         </div>
                       </div>
-                      <span className="shrink-0 text-xs font-medium tabular-nums sm:text-sm">
+                      <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums sm:text-sm">
                         {money(movement.amount)}
                       </span>
                     </label>
@@ -285,7 +285,7 @@ function WhatsAppPreviewContent({
                 </span>
                 {statement.cardSections.length > 0 &&
                   statement.cardSections.every((s) => s.isPaid) && (
-                    <span className="rounded-sm bg-positive/10 px-1.5 py-0.5 text-[10px] font-medium text-positive">
+                    <span className="rounded-sm bg-positive/10 px-1.5 py-0.5 text-[11px] font-medium text-positive">
                       {t("detail.invoices.paidBadge")}
                     </span>
                   )}
@@ -305,7 +305,7 @@ function WhatsAppPreviewContent({
                     <label
                       key={item.id}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between gap-3 rounded-md border p-2.5 transition-colors",
+                        "flex min-h-11 cursor-pointer items-start justify-between gap-3 rounded-md border p-2.5 transition-colors sm:min-h-0 sm:items-center",
                         checked
                           ? "border-border bg-card hover:bg-surface-1"
                           : "border-border/60 bg-surface-1/40 opacity-60 hover:opacity-100",
@@ -317,7 +317,7 @@ function WhatsAppPreviewContent({
                           onCheckedChange={() => toggleCardItem(item.id)}
                         />
                         <div className="flex min-w-0 flex-col">
-                          <span className="truncate text-xs font-medium sm:text-sm">
+                          <span className="break-words text-xs font-medium sm:text-sm">
                             {item.description}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
@@ -326,7 +326,7 @@ function WhatsAppPreviewContent({
                           </span>
                         </div>
                       </div>
-                      <span className="shrink-0 text-xs font-medium tabular-nums text-negative sm:text-sm">
+                      <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-negative sm:text-sm">
                         {money(item.amount)}
                       </span>
                     </label>
@@ -358,7 +358,7 @@ function WhatsAppPreviewContent({
                     <label
                       key={item.id}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between gap-3 rounded-md border p-2.5 transition-colors",
+                        "flex min-h-11 cursor-pointer items-start justify-between gap-3 rounded-md border p-2.5 transition-colors sm:min-h-0 sm:items-center",
                         checked
                           ? "border-border bg-card hover:bg-surface-1"
                           : "border-border/60 bg-surface-1/40 opacity-60 hover:opacity-100",
@@ -370,7 +370,7 @@ function WhatsAppPreviewContent({
                           onCheckedChange={() => toggleLoanItem(item.id)}
                         />
                         <div className="flex min-w-0 flex-col">
-                          <span className="truncate text-xs font-medium sm:text-sm">
+                          <span className="break-words text-xs font-medium sm:text-sm">
                             {item.description}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
@@ -379,7 +379,7 @@ function WhatsAppPreviewContent({
                           </span>
                         </div>
                       </div>
-                      <span className="shrink-0 text-xs font-medium tabular-nums text-negative sm:text-sm">
+                      <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-negative sm:text-sm">
                         {money(item.amount)}
                       </span>
                     </label>

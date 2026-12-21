@@ -181,8 +181,8 @@ export function ImportReviewStep<T extends ImportedRowCommon>({
       />
 
       <div className="flex shrink-0 flex-col gap-2 border-y border-border bg-muted/30 px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="min-w-0 break-words text-xs text-muted-foreground">
             {t("import.review.destination")}:{" "}
             <span className="font-medium text-foreground">{destinationLabel}</span>
           </span>
@@ -190,10 +190,10 @@ export function ImportReviewStep<T extends ImportedRowCommon>({
             type="button"
             variant="ghost"
             size="sm"
-            className="shrink-0"
+            className="min-h-11 shrink-0 sm:min-h-0"
             onClick={onBack}
           >
-            <ArrowLeftIcon />
+            <ArrowLeftIcon aria-hidden="true" />
             {t("import.file.back")}
           </Button>
         </div>
@@ -235,7 +235,7 @@ export function ImportReviewStep<T extends ImportedRowCommon>({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8"
+            className="h-auto min-h-11 sm:h-8 sm:min-h-0"
             onClick={() => setSelected(rows.map(() => !allSelected))}
           >
             {allSelected
@@ -280,11 +280,11 @@ export function ImportReviewStep<T extends ImportedRowCommon>({
                 <button
                   type="button"
                   onClick={() => setExpandedIndex(isExpanded ? null : index)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   <span
                     className={cn(
-                      "min-w-0 flex-1 truncate text-sm font-medium",
+                      "min-w-0 flex-1 break-words text-sm font-medium",
                       !row.description.trim() && "text-muted-foreground",
                     )}
                   >
@@ -293,7 +293,7 @@ export function ImportReviewStep<T extends ImportedRowCommon>({
                   {signedAmount !== null && (
                     <span
                       className={cn(
-                        "shrink-0 text-sm font-semibold tabular-nums",
+                        "shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums",
                         signedAmount < 0 ? "text-negative" : "text-positive",
                       )}
                     >
@@ -309,7 +309,7 @@ export function ImportReviewStep<T extends ImportedRowCommon>({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  className="shrink-0"
+                  className="size-11 shrink-0 sm:size-8"
                   aria-label={t("batch.editRow")}
                   onClick={() => setExpandedIndex(isExpanded ? null : index)}
                 >

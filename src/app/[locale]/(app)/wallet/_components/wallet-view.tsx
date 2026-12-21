@@ -17,7 +17,7 @@ export function WalletView({ overview }: WalletViewProps) {
   const t = useTranslations("scrn-wallet");
 
   return (
-    <div className="mx-auto flex max-w-350 flex-col gap-5">
+    <div className="mx-auto flex max-w-350 flex-col gap-6">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <WalletAccountsCard overview={overview} />

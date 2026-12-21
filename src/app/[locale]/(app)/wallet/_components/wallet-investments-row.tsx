@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CaretRightIcon, PiggyBankIcon } from "@phosphor-icons/react";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { WalletOverview } from "../_types/types";
 
@@ -16,33 +17,45 @@ export function WalletInvestmentsRow({ overview }: WalletInvestmentsRowProps) {
   const isPositive = overview.investmentMovementThisMonth >= 0;
 
   return (
-    <Link
-      href="/investments"
-      className="flex items-center gap-3 rounded-lg border border-border p-4"
-    >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-positive/10 text-positive">
-        <PiggyBankIcon className="size-4.5" />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-medium">{t("cards.investments.title")}</span>
+    <Card className="gap-0 py-0">
+      <Link
+        href="/investments"
+        className="flex min-h-16 items-center gap-3 p-4 transition-colors hover:bg-muted/40 active:bg-muted/60"
+      >
         <span
-          className={cn(
-            "truncate text-xs",
-            isPositive ? "text-positive" : "text-negative",
-          )}
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-positive/10 text-positive"
         >
-          {t(isPositive ? "cards.investments.subtitlePositive" : "cards.investments.subtitleNegative", {
-            value: format.number(Math.abs(overview.investmentMovementThisMonth), {
-              style: "currency",
-              currency: "BRL",
-            }),
-          })}
+          <PiggyBankIcon className="size-5" />
         </span>
-      </div>
-      <span className="shrink-0 text-sm font-semibold tabular-nums">
-        {format.number(overview.totalInvested, { style: "currency", currency: "BRL" })}
-      </span>
-      <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" />
-    </Link>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-heading text-sm font-semibold text-foreground">
+              {t("cards.investments.title")}
+            </span>
+            <span className="flex shrink-0 items-center gap-1 font-heading text-sm font-semibold whitespace-nowrap text-foreground tabular-nums">
+              {format.number(overview.totalInvested, { style: "currency", currency: "BRL" })}
+              <CaretRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+            </span>
+          </div>
+          <span
+            className={cn(
+              "break-words text-xs",
+              isPositive ? "text-positive" : "text-negative",
+            )}
+          >
+            {t(
+              isPositive ? "cards.investments.subtitlePositive" : "cards.investments.subtitleNegative",
+              {
+                value: format.number(Math.abs(overview.investmentMovementThisMonth), {
+                  style: "currency",
+                  currency: "BRL",
+                }),
+              },
+            )}
+          </span>
+        </div>
+      </Link>
+    </Card>
   );
 }

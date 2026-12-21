@@ -47,7 +47,7 @@ function ChipTrigger({
       ref={ref}
       type="button"
       className={cn(
-        "inline-flex h-10 max-w-full items-center gap-1 truncate rounded-full border px-3 text-xs font-medium transition-colors sm:h-8",
+        "inline-flex h-auto min-h-11 max-w-full items-center gap-1 rounded-full border px-3 py-1.5 text-left text-xs font-medium break-words transition-colors sm:min-h-8 sm:py-1",
         isFilled
           ? "border-border bg-muted text-foreground"
           : isInvalid
@@ -141,7 +141,7 @@ export function ChipSelect<T extends string = string>({
               setOpen(false);
             }}
             className={cn(
-              "flex w-full items-center rounded-md px-2.5 py-2 text-left text-xs/relaxed transition-colors hover:bg-muted",
+              "flex min-h-11 w-full items-center rounded-md px-2.5 py-2 text-left text-xs/relaxed transition-colors hover:bg-muted sm:min-h-0",
               option.value === value && "bg-muted font-medium",
             )}
           >
@@ -165,7 +165,7 @@ export function ChipSelect<T extends string = string>({
         <SheetContent
           side="bottom"
           closeLabel={sheetTitle}
-          className="max-h-[85dvh] gap-0"
+          className="data-[side=bottom]:max-h-[85dvh] gap-0"
         >
           <SheetHeader>
             <SheetTitle>{sheetTitle}</SheetTitle>
@@ -263,7 +263,7 @@ export function DateChipSelect({
         <SheetContent
           side="bottom"
           closeLabel={sheetTitle}
-          className="max-h-[85dvh] gap-0"
+          className="data-[side=bottom]:max-h-[85dvh] gap-0"
         >
           <SheetHeader>
             <SheetTitle>{sheetTitle}</SheetTitle>

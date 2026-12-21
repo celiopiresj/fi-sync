@@ -224,12 +224,12 @@ export function RecurrenceMobileList({
                     )}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <DrawerTitle className="truncate text-base">
+                    <DrawerTitle className="break-words text-base">
                       {activeRow.description}
                     </DrawerTitle>
                     <DrawerDescription
                       className={cn(
-                        "text-sm font-semibold tabular-nums",
+                        "text-sm font-semibold whitespace-nowrap tabular-nums",
                         activeRow.amount < 0
                           ? "text-negative"
                           : "text-positive",

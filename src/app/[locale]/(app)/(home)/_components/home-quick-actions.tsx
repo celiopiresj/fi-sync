@@ -13,16 +13,17 @@ export function HomeQuickActionsGrid() {
   const t = useTranslations("scrn-home.quickActions");
 
   return (
-    <nav aria-label={t("title")} className="grid grid-cols-4 gap-2">
+    <nav aria-label={t("title")} className="grid grid-cols-2 gap-2.5">
       {QUICK_ACTIONS.map((action) => (
         <Link
           key={action.label}
           href={action.href}
-          className="group flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-border/80 bg-card px-1 py-2 text-center shadow-xs transition-transform active:scale-95"
+          className="group flex min-h-12 min-w-0 items-center gap-2.5 rounded-2xl border border-border/80 bg-card px-3.5 py-2.5 text-left shadow-xs transition-transform active:scale-95"
         >
           <span
+            aria-hidden="true"
             className={cn(
-              "flex size-7 items-center justify-center rounded-lg transition-colors",
+              "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors",
               action.primary
                 ? "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
                 : "bg-secondary text-secondary-foreground group-hover:bg-primary/20",
@@ -30,7 +31,7 @@ export function HomeQuickActionsGrid() {
           >
             <action.icon weight="bold" className="size-4" />
           </span>
-          <span className="w-full text-[10px] leading-tight font-medium text-foreground">
+          <span className="min-w-0 break-words text-sm leading-tight font-medium text-foreground">
             {t(action.label)}
           </span>
         </Link>

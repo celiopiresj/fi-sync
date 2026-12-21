@@ -16,12 +16,12 @@ export function ConnectMeuPluggy({ connection }: ConnectControlProps) {
   const { resolvedTheme } = useTheme();
   return <div className="flex w-full min-w-0 flex-col gap-3 xl:w-auto xl:max-w-2xl">
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
-    <Button type="button" onClick={connection.open} disabled={connection.opening || connection.saving || Boolean(connection.connectToken) || Boolean(connection.pendingItemId)}>
-      <BankIcon />
+    <Button type="button" className="h-11 sm:h-9" onClick={connection.open} disabled={connection.opening || connection.saving || Boolean(connection.connectToken) || Boolean(connection.pendingItemId)}>
+      <BankIcon aria-hidden="true" />
       {connection.opening ? t("cards.connect.opening") : connection.saving ? t("cards.connect.saving") : t("cards.connect.button")}
     </Button>
     </div>
-    {connection.pendingItemId && !connection.saving && <Button type="button" variant="outline" onClick={connection.retry}>{t("cards.connect.retry")}</Button>}
+    {connection.pendingItemId && !connection.saving && <Button type="button" variant="outline" className="h-11 sm:h-9" onClick={connection.retry}>{t("cards.connect.retry")}</Button>}
     {connection.syncing && <p role="status" className="text-sm text-muted-foreground">{t("cards.connect.syncing")}</p>}
     {connection.failure && <div role="alert" className="flex flex-col gap-1 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm">
       <span className="font-medium">{t(`errors.${connection.failure.reason}.title`)}</span>

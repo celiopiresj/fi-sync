@@ -402,13 +402,13 @@ export function BudgetsView({
                 }}
                 className="w-full sm:w-auto"
               >
-                <ToggleGroupItem value="all" className="h-9 grow sm:h-7 sm:grow-0">
+                <ToggleGroupItem value="all" className="h-11 grow sm:h-7 sm:grow-0">
                   {t("filters.tabs.all")}
                 </ToggleGroupItem>
-                <ToggleGroupItem value="exceeded" className="h-9 grow sm:h-7 sm:grow-0">
+                <ToggleGroupItem value="exceeded" className="h-11 grow sm:h-7 sm:grow-0">
                   {t("filters.tabs.exceeded")}
                 </ToggleGroupItem>
-                <ToggleGroupItem value="within" className="h-9 grow sm:h-7 sm:grow-0">
+                <ToggleGroupItem value="within" className="h-11 grow sm:h-7 sm:grow-0">
                   {t("filters.tabs.within")}
                 </ToggleGroupItem>
               </ToggleGroup>

@@ -871,7 +871,7 @@ export function InvoiceDetailView({
                 <ToggleGroupItem
                   key={card.id}
                   value={card.id}
-                  className="h-9 grow sm:h-7 sm:grow-0"
+                  className="h-11 grow sm:h-7 sm:grow-0"
                 >
                   {card.name}
                 </ToggleGroupItem>

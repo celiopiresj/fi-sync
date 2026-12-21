@@ -409,7 +409,7 @@ export function PersonDetailView({
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="h-10 flex-1 gap-2 rounded-xl sm:h-9 sm:flex-none sm:rounded-md sm:border sm:border-input sm:bg-background sm:shadow-xs"
+                    className="h-11 flex-1 gap-2 rounded-xl sm:h-9 sm:flex-none sm:rounded-md sm:border sm:border-input sm:bg-background sm:shadow-xs"
                   >
                     <UsersIcon aria-hidden="true" className="size-4" />
                     <span>{t("detail.header.switchPerson")}</span>
@@ -430,19 +430,19 @@ export function PersonDetailView({
                         key={p.id}
                         asChild
                         className={cn(
-                          "flex cursor-pointer items-center gap-2.5",
+                          "flex min-h-11 cursor-pointer items-center gap-2.5 sm:min-h-0",
                           isCurrent && "bg-muted font-medium",
                         )}
                       >
                         <Link href={`/people/${p.id}`}>
-                          <Avatar size="sm" className="size-5 text-[10px]">
+                          <Avatar size="sm" className="size-5 text-[11px]">
                             <AvatarFallback className={pColor}>
                               {getPersonInitial(p.name)}
                             </AvatarFallback>
                           </Avatar>
-                          <span className="truncate">{p.name}</span>
+                          <span className="break-words">{p.name}</span>
                           {p.isSelf ? (
-                            <span className="ml-auto text-[10px] text-muted-foreground">
+                            <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
                               {t("card.selfBadge")}
                             </span>
                           ) : null}
@@ -458,7 +458,7 @@ export function PersonDetailView({
                   variant="ghost"
                   size="icon"
                   asChild
-                  className="size-10 rounded-xl sm:size-9 sm:rounded-md sm:border sm:border-input sm:bg-background sm:shadow-xs"
+                  className="size-11 rounded-xl sm:size-9 sm:rounded-md sm:border sm:border-input sm:bg-background sm:shadow-xs"
                   title={t("detail.header.nextPerson", { name: nextPerson.name })}
                 >
                   <Link href={`/people/${nextPerson.id}`}>

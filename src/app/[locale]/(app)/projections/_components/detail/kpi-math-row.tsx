@@ -68,13 +68,13 @@ export function KpiMathRow({
           </span>
         </div>
         <div className="my-3">
-          <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight">
+          <div className="text-2xl font-bold whitespace-nowrap tracking-tight text-foreground tabular-nums">
             {money(initialBalance)}
           </div>
         </div>
-        <div className="flex items-center justify-between text-xs text-muted-foreground pt-3 border-t border-border">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border pt-3 text-xs text-muted-foreground">
           <span>Início em {startDateLabel}</span>
-          <span className={cn("font-medium", isInitialNegative ? "text-amber-600 dark:text-amber-400" : "text-positive")}>
+          <span className={cn("font-medium", isInitialNegative ? "text-warning" : "text-positive")}>
             {isInitialNegative ? t("initialNegative") : t("initialPositive")}
           </span>
         </div>
@@ -91,30 +91,30 @@ export function KpiMathRow({
           </span>
         </div>
         <div className="my-3">
-          <div className="text-2xl font-bold text-positive tabular-nums tracking-tight">
+          <div className="text-2xl font-bold whitespace-nowrap tracking-tight text-positive tabular-nums">
             {money(totalReceitas, true)}
           </div>
         </div>
-        <div className="space-y-1.5 pt-2 border-t border-border">
-          <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden flex">
+        <div className="space-y-1.5 border-t border-border pt-2">
+          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted">
             {topIncomes && topIncomes.length > 0 ? (
               <>
                 <div
-                  className="bg-positive h-full transition-all duration-300"
+                  className="h-full bg-positive transition-all duration-300"
                   style={{ width: `${topIncomes[0]?.share ?? 100}%` }}
                 />
                 {topIncomes[1] && (
                   <div
-                    className="bg-teal-400 h-full transition-all duration-300"
+                    className="h-full bg-chart-2 transition-all duration-300"
                     style={{ width: `${topIncomes[1].share}%` }}
                   />
                 )}
               </>
             ) : (
-              <div className="bg-muted h-full w-full" />
+              <div className="h-full w-full bg-muted" />
             )}
           </div>
-          <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
+          <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
             {topIncomes && topIncomes.length > 0 ? (
               <>
                 <span>
@@ -146,74 +146,98 @@ export function KpiMathRow({
           </span>
         </div>
         <div className="my-3">
-          <div className="text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums tracking-tight">
+          <div className="text-2xl font-bold whitespace-nowrap tracking-tight text-negative tabular-nums">
             {money(-totalSaidas)}
           </div>
         </div>
-        <div className="space-y-1.5 pt-2 border-t border-border">
-          <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden flex">
+        <div className="space-y-1.5 border-t border-border pt-2">
+          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="bg-rose-500 h-full transition-all duration-300"
+              className="h-full bg-negative transition-all duration-300"
               style={{ width: `${cardsShare}%` }}
             />
             <div
-              className="bg-amber-400 h-full transition-all duration-300"
+              className="h-full bg-warning transition-all duration-300"
               style={{ width: `${billsShare}%` }}
             />
             {Number(otherShare) > 0 && (
               <div
-                className="bg-slate-400 h-full transition-all duration-300"
+                className="h-full bg-muted-foreground/50 transition-all duration-300"
                 style={{ width: `${otherShare}%` }}
               />
             )}
           </div>
-          <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
+          <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
+            <span className="flex items-center gap-1 whitespace-nowrap">
+              <span className="inline-block size-2 rounded-full bg-negative" aria-hidden="true" />
               {cardsShare}% Cartões
             </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
+            <span className="flex items-center gap-1 whitespace-nowrap">
+              <span className="inline-block size-2 rounded-full bg-warning" aria-hidden="true" />
               {billsShare}% Fixas
             </span>
             {Number(otherShare) > 0 && (
-              <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-slate-400 inline-block" />
+              <span className="flex items-center gap-1 whitespace-nowrap">
+                <span className="inline-block size-2 rounded-full bg-muted-foreground/50" aria-hidden="true" />
                 {otherShare}% Outros
               </span>
             )}
           </div>
         </div>
-        <div className="hidden xl:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-40 w-7 h-7 rounded-full bg-slate-900 text-white shadow-xs items-center justify-center font-bold text-sm">
+        <div className="absolute top-1/2 -right-3.5 z-40 hidden size-7 -translate-y-1/2 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background shadow-xs xl:flex">
           =
         </div>
       </div>
 
       {/* 4. Saldo Final Previsto */}
-      <div className={cn(
-        "rounded-2xl p-5 border shadow-xs flex flex-col justify-between transition-all relative z-0",
-        isFinalNegative
-          ? "bg-gradient-to-br from-rose-50/90 via-card to-rose-50/40 border-rose-200 dark:from-rose-950/40 dark:via-card dark:to-rose-950/20 dark:border-rose-900"
-          : "bg-card border-positive/30",
-      )}>
+      <div
+        className={cn(
+          "relative z-0 flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-colors",
+          isFinalNegative
+            ? "border-negative/30 bg-negative/5"
+            : "border-positive/30 bg-card",
+        )}
+      >
         <div>
-          <span className={cn(
-            "text-xs font-bold uppercase tracking-wider",
-            isFinalNegative ? "text-rose-900/70 dark:text-rose-300" : "text-positive"
-          )}>
+          <span
+            className={cn(
+              "text-xs font-bold uppercase tracking-wider",
+              isFinalNegative ? "text-negative" : "text-positive",
+            )}
+          >
             {t("step4")}
           </span>
         </div>
         <div className="my-3">
-          <div className="text-2xl font-extrabold tabular-nums tracking-tight text-rose-600 dark:text-rose-400">
+          <div
+            className={cn(
+              "text-2xl font-extrabold whitespace-nowrap tracking-tight tabular-nums",
+              isFinalNegative ? "text-negative" : "text-positive",
+            )}
+          >
             {money(saldoFinal)}
           </div>
         </div>
-        <div className="flex items-center justify-between text-xs pt-3 border-t border-rose-200/60 dark:border-rose-900/40">
-          <span className={cn("truncate font-medium", isMonthNegative ? "text-rose-600 dark:text-rose-400" : "text-positive")}>
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t pt-3 text-xs",
+            isFinalNegative ? "border-negative/25" : "border-positive/25",
+          )}
+        >
+          <span
+            className={cn(
+              "min-w-0 break-words font-medium",
+              isMonthNegative ? "text-negative" : "text-positive",
+            )}
+          >
             {t("monthDiff", { amount: money(deficitMensal, true) })}
           </span>
-          <span className={cn("text-[11px] font-medium shrink-0", isFinalNegative ? "text-rose-700 dark:text-rose-400" : "text-positive")}>
+          <span
+            className={cn(
+              "shrink-0 text-[11px] font-medium whitespace-nowrap",
+              isFinalNegative ? "text-negative" : "text-positive",
+            )}
+          >
             {isFinalNegative ? "Déficit acumulado" : "Saldo positivo"}
           </span>
         </div>

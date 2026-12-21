@@ -213,12 +213,12 @@ function CategoryRow({
           color.badge,
         )}
       >
-        {createElement(Icon, { className: "size-4.5" })}
+        {createElement(Icon, { className: "size-4.5", "aria-hidden": true })}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-sm font-medium">{item.name}</span>
-          <span className="shrink-0 text-sm font-semibold tabular-nums">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <span className="min-w-0 break-words text-sm font-medium">{item.name}</span>
+          <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums">
             {money(item.total)}
           </span>
         </div>

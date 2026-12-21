@@ -330,17 +330,17 @@ export function BudgetStep({
               return (
                 <div
                   key={item.categoryId}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-                  <div className="flex items-center gap-3">
+                  className="flex flex-col gap-2.5 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={cn(
                         "flex size-9 shrink-0 items-center justify-center rounded-full",
                         category.colorStyle || "bg-muted text-muted-foreground",
                       )}>
-                      <CategoryIcon className="size-4" />
+                      <CategoryIcon className="size-4" aria-hidden="true" />
                     </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{category.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-semibold">{category.name}</p>
                       {value.groups.length > 0 ? (
                         <Select
                           value={item.groupId || NO_GROUP}
@@ -348,8 +348,9 @@ export function BudgetStep({
                             updateGroup(index, groupId === NO_GROUP ? "" : groupId)
                           }>
                           <SelectTrigger
+                            size="sm"
                             aria-label={tBudgets("fields.group.label")}
-                            className="h-5 w-fit gap-1 border-none bg-transparent px-0 text-[10px] font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=open]:text-foreground [&_svg]:size-3">
+                            className="w-fit gap-1 border-none bg-transparent px-0 text-xs font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=open]:text-foreground data-[size=sm]:h-9 md:text-xs md:data-[size=sm]:h-6 [&_svg]:size-3.5">
                             <SelectValue placeholder={tBudgets("fields.group.none")} />
                           </SelectTrigger>
                           <SelectContent>
@@ -370,19 +371,21 @@ export function BudgetStep({
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-2 sm:shrink-0">
                     <AmountInput
-                      className="w-28 shrink-0 bg-surface-1"
+                      className="min-w-0 flex-1 bg-surface-1 sm:w-28 sm:flex-none"
                       value={item.limit}
                       onChange={(limit) => updateLimit(index, limit)}
                       placeholder={tBudgets("fields.categoryLimit.placeholder")}
+                      aria-label={tBudgets("fields.categoryLimit.label")}
                     />
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-sm"
+                      className="size-11 shrink-0 sm:size-8"
                       onClick={() => removeItem(index)}>
-                      <XIcon />
+                      <XIcon aria-hidden="true" />
                       <span className="sr-only">{t("buttons.remove")}</span>
                     </Button>
                   </div>

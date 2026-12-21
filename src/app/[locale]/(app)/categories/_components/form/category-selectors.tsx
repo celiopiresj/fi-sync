@@ -72,7 +72,7 @@ export function CategoryPreviewCard({
         {t("drawer.previewTitle")}
       </span>
       <Card radius="lg">
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <div
               className={cn(
@@ -80,10 +80,13 @@ export function CategoryPreviewCard({
                 colorStyle || "bg-muted text-muted-foreground",
               )}
             >
-              {createElement(resolveCategoryIcon(icon), { className: "size-5" })}
+              {createElement(resolveCategoryIcon(icon), {
+                className: "size-5",
+                "aria-hidden": true,
+              })}
             </div>
             <div className="min-w-0">
-              <span className="block truncate text-sm font-semibold">
+              <span className="block break-words text-sm font-semibold">
                 {name || t("fields.name.label")}
               </span>
               <span
@@ -121,9 +124,9 @@ export function CategoryTypeSelector({
   const t = useTranslations("scrn-categories");
 
   const options: { type: SelectableCategoryType; icon: ReactNode }[] = [
-    { type: "EXPENSE", icon: <TrendDownIcon className="size-4" /> },
-    { type: "INCOME", icon: <TrendUpIcon className="size-4" /> },
-    { type: "INVESTMENT", icon: <PiggyBankIcon className="size-4" /> },
+    { type: "EXPENSE", icon: <TrendDownIcon className="size-4" aria-hidden="true" /> },
+    { type: "INCOME", icon: <TrendUpIcon className="size-4" aria-hidden="true" /> },
+    { type: "INVESTMENT", icon: <PiggyBankIcon className="size-4" aria-hidden="true" /> },
   ];
 
   return (
@@ -141,7 +144,7 @@ export function CategoryTypeSelector({
           key={type}
           value={type}
           className={cn(
-            "h-auto flex-col gap-1 rounded-lg py-2.5 text-xs font-semibold",
+            "h-auto min-h-11 flex-col gap-1 rounded-lg py-2.5 text-xs font-semibold",
             TYPE_SELECTED[type],
           )}
         >
@@ -161,20 +164,25 @@ export function CategoryIconPicker({
   onChange: (val: string) => void;
 }) {
   return (
-    <div className="grid max-h-48 grid-cols-6 gap-2 overflow-y-auto rounded-lg border border-border bg-muted/40 p-2">
+    <div className="grid max-h-48 grid-cols-5 gap-2 overflow-y-auto rounded-lg border border-border bg-muted/40 p-2 sm:grid-cols-6">
       {AVAILABLE_ICONS.map((iconKey) => (
         <button
           key={iconKey}
           type="button"
+          aria-pressed={value === iconKey}
+          aria-label={iconKey}
           onClick={() => onChange(iconKey)}
           className={cn(
-            "flex items-center justify-center rounded-md border p-2 transition-colors",
+            "flex min-h-11 items-center justify-center rounded-md border p-2 transition-colors sm:min-h-10",
             value === iconKey
               ? "border-primary bg-primary/10 text-primary"
               : "border-border text-muted-foreground hover:bg-muted",
           )}
         >
-          {createElement(resolveCategoryIcon(iconKey), { className: "size-4" })}
+          {createElement(resolveCategoryIcon(iconKey), {
+            className: "size-4",
+            "aria-hidden": true,
+          })}
         </button>
       ))}
     </div>

@@ -195,10 +195,11 @@ export function CategoriesStep({
                   )}>
                   {createElement(resolveCategoryIcon(form.icon), {
                     className: "size-5",
+                    "aria-hidden": true,
                   })}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">
+                  <p className="break-words text-sm font-semibold">
                     {form.name || tCategories("fields.name.label")}
                   </p>
                   <Badge variant="outline" className="mt-0.5">

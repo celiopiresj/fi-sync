@@ -163,7 +163,7 @@ export function BudgetForm({
             state above, not a snapshot taken at open time. */}
         <Card className="gap-3 bg-surface-1 py-3 shadow-sm">
           <CardContent className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2 text-xs font-medium">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
               <span className="text-muted-foreground">{t("summary.title")}</span>
               <Badge variant={allocation.isOverBudget ? "destructive" : "default"}>
                 {t(
@@ -184,7 +184,7 @@ export function BudgetForm({
                 percentage: allocation.percentage,
                 income: money(allocation.allocatedAmount),
               })}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+              className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
             >
               <div
                 className={cn(
@@ -197,20 +197,20 @@ export function BudgetForm({
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="flex flex-col gap-0.5">
-                <span className="font-bold text-[10px] text-muted-foreground uppercase">
+                <span className="text-[11px] font-bold text-muted-foreground uppercase">
                   {t("summary.allocatedLabel")}
                 </span>
-                <span className="font-bold tabular-nums">
+                <span className="font-bold whitespace-nowrap tabular-nums">
                   {money(allocation.allocatedAmount)}
                 </span>
               </div>
               <div className="flex flex-col gap-0.5 text-right">
-                <span className="font-bold text-[10px] text-muted-foreground uppercase">
+                <span className="text-[11px] font-bold text-muted-foreground uppercase">
                   {t("summary.remainingLabel")}
                 </span>
                 <span
                   className={cn(
-                    "font-bold tabular-nums",
+                    "font-bold whitespace-nowrap tabular-nums",
                     allocation.isOverBudget && "text-destructive",
                   )}
                 >
@@ -243,21 +243,8 @@ export function BudgetForm({
             return (
               <div
                 key={item.categoryId}
-                className="flex items-center gap-3 border-b border-border py-3 last:border-none"
+                className="flex flex-col gap-2.5 border-b border-border py-3 last:border-none sm:flex-row sm:items-center sm:gap-3"
               >
-                <form.AppField name={`items[${index}].limit`}>
-                  {(field) => (
-                    <AmountInput
-                      className="w-32 shrink-0"
-                      value={field.state.value}
-                      onChange={field.handleChange}
-                      onBlur={field.handleBlur}
-                      placeholder={t("fields.categoryLimit.placeholder")}
-                      aria-label={t("fields.categoryLimit.label")}
-                    />
-                  )}
-                </form.AppField>
-
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <div
                     className={cn(
@@ -265,10 +252,10 @@ export function BudgetForm({
                       colorClass,
                     )}
                   >
-                    <CategoryIcon className="size-4" />
+                    <CategoryIcon className="size-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold">
+                    <p className="break-words text-sm font-semibold sm:text-xs">
                       {categoryName(item.categoryId)}
                     </p>
                     <form.AppField name={`items[${index}].groupId`}>
@@ -284,8 +271,9 @@ export function BudgetForm({
                           }}
                         >
                           <SelectTrigger
+                            size="sm"
                             aria-label={t("fields.group.label")}
-                            className="h-5 w-fit gap-1 border-none bg-transparent px-0 text-[10px] font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=open]:text-foreground [&_svg]:size-3"
+                            className="w-fit gap-1 border-none bg-transparent px-0 text-xs font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=open]:text-foreground data-[size=sm]:h-9 md:text-xs md:data-[size=sm]:h-6 [&_svg]:size-3.5"
                           >
                             <SelectValue placeholder={t("fields.group.none")} />
                           </SelectTrigger>
@@ -299,7 +287,7 @@ export function BudgetForm({
                               </SelectItem>
                             ))}
                             <SelectItem value={CREATE_GROUP} className="text-primary">
-                              <PlusIcon className="size-3" />
+                              <PlusIcon className="size-3" aria-hidden="true" />
                               {t("fields.group.createNew")}
                             </SelectItem>
                           </SelectContent>
@@ -309,15 +297,31 @@ export function BudgetForm({
                   </div>
                 </div>
 
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => form.removeFieldValue("items", index)}
-                >
-                  <XIcon />
-                  <span className="sr-only">{t("buttons.removeCategory")}</span>
-                </Button>
+                <div className="flex items-center gap-2 sm:shrink-0">
+                  <form.AppField name={`items[${index}].limit`}>
+                    {(field) => (
+                      <AmountInput
+                        className="min-w-0 flex-1 sm:w-32 sm:flex-none"
+                        value={field.state.value}
+                        onChange={field.handleChange}
+                        onBlur={field.handleBlur}
+                        placeholder={t("fields.categoryLimit.placeholder")}
+                        aria-label={t("fields.categoryLimit.label")}
+                      />
+                    )}
+                  </form.AppField>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="size-11 shrink-0 sm:size-8"
+                    onClick={() => form.removeFieldValue("items", index)}
+                  >
+                    <XIcon aria-hidden="true" />
+                    <span className="sr-only">{t("buttons.removeCategory")}</span>
+                  </Button>
+                </div>
               </div>
             );
           })}

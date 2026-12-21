@@ -25,16 +25,16 @@ export function OpenFinanceView({ overview: initialOverview }: ViewProps) {
   return (
     <div className="mx-auto flex max-w-350 flex-col gap-6">
       <PageHeader eyebrow={t("breadcrumb.section")} title={t("title")} subtitle={t("subtitle")} className="flex-col items-start gap-4 xl:flex-row xl:items-end" right={
-        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start xl:w-auto xl:justify-end">
-          <Button type="button" variant="outline" onClick={() => workspace.setManageOpen(true)}><GearSixIcon />{t("tabs.manage")}</Button>
+        <div className="flex w-full min-w-0 flex-col gap-2.5 sm:flex-row sm:items-start xl:w-auto xl:justify-end">
+          <Button type="button" variant="outline" className="h-11 sm:h-9" onClick={() => workspace.setManageOpen(true)}><GearSixIcon aria-hidden="true" />{t("tabs.manage")}</Button>
           {overview.configured ? <ConnectMeuPluggy connection={connection} /> : <p className="text-sm text-warning">{t("cards.setup.description")}</p>}
         </div>
       } />
       {!workspace.setupComplete && <ImportSteps connected={workspace.sources.length > 0} selected={Boolean(source)} ready={workspace.setupComplete} />}
       <BanksManagement overview={overview} open={workspace.manageOpen} onOpenChange={workspace.setManageOpen} onSelect={workspace.configure} onConnect={() => { workspace.setManageOpen(false); connection.open(); }} />
 
-      {!source && <Card><CardContent className="py-10"><Empty><EmptyHeader><EmptyMedia variant="icon"><BankIcon /></EmptyMedia><EmptyTitle>{t("cards.connections.empty")}</EmptyTitle><EmptyDescription>{t("cards.connections.description")}</EmptyDescription></EmptyHeader>
-        <EmptyContent><Button type="button" variant="outline" onClick={() => workspace.setManageOpen(true)}><GearSixIcon />{t("tabs.manage")}</Button></EmptyContent>
+      {!source && <Card><CardContent className="py-10"><Empty><EmptyHeader><EmptyMedia variant="icon"><BankIcon aria-hidden="true" /></EmptyMedia><EmptyTitle>{t("cards.connections.empty")}</EmptyTitle><EmptyDescription>{t("cards.connections.description")}</EmptyDescription></EmptyHeader>
+        <EmptyContent><Button type="button" variant="outline" className="h-11 sm:h-9" onClick={() => workspace.setManageOpen(true)}><GearSixIcon aria-hidden="true" />{t("tabs.manage")}</Button></EmptyContent>
       </Empty></CardContent></Card>}
 
       {source && workspace.editing && <Card className="pt-0">

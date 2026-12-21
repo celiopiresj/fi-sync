@@ -35,14 +35,14 @@ export function PeopleFilter({ people, value, onChange }: PeopleFilterProps) {
         <Button
           variant="outline"
           aria-label={t("filters.person")}
-          className="h-8 w-full justify-between font-normal sm:w-55"
+          className="h-auto min-h-11 w-full justify-between py-2 font-normal sm:h-8 sm:min-h-0 sm:w-55 sm:py-0"
         >
-          <span className="truncate">
+          <span className="min-w-0 break-words text-left">
             {value.length === 0
               ? t("filters.allPeople")
               : (singlePerson?.name ?? t("filters.peopleCount", { count: value.length }))}
           </span>
-          <CaretDownIcon className="text-muted-foreground" />
+          <CaretDownIcon className="shrink-0 text-muted-foreground" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 p-1.5">
@@ -54,7 +54,7 @@ export function PeopleFilter({ people, value, onChange }: PeopleFilterProps) {
         />
         <div className="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
           {query.trim() === "" && (
-            <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted sm:min-h-0">
               <Checkbox
                 checked={value.length === 0}
                 onCheckedChange={() => onChange([])}
@@ -66,14 +66,14 @@ export function PeopleFilter({ people, value, onChange }: PeopleFilterProps) {
           {visiblePeople.map((person) => (
             <label
               key={person.id}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted sm:min-h-0"
             >
               <Checkbox
                 checked={value.includes(person.id)}
                 onCheckedChange={() => onChange(togglePersonId(value, person.id))}
                 aria-label={person.name}
               />
-              <span className="truncate">{person.name}</span>
+              <span className="break-words">{person.name}</span>
             </label>
           ))}
           {visiblePeople.length === 0 && (

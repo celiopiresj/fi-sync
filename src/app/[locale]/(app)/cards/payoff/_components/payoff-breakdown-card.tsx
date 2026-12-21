@@ -22,11 +22,11 @@ export function PayoffBreakdownCard({ title, rows }: PayoffBreakdownCardProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         {rows.map((row) => (
-          <div key={row.key} className="flex items-center justify-between gap-3 text-sm">
-            <span className={cn("min-w-0 truncate", row.highlight && "font-semibold")}>
+          <div key={row.key} className="flex items-baseline justify-between gap-3 text-sm">
+            <span className={cn("min-w-0 break-words", row.highlight && "font-semibold")}>
               {row.label}
             </span>
-            <span className="shrink-0 font-medium tabular-nums">
+            <span className="shrink-0 whitespace-nowrap font-medium tabular-nums">
               {formatMoney(format, row.total)}
             </span>
           </div>

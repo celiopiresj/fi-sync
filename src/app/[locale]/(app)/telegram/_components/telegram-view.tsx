@@ -85,12 +85,17 @@ export function TelegramView({ status }: TelegramViewProps) {
                 {t("cards.code.description", { minutes: status.ttlMinutes })}
               </span>
               <div className="flex items-center gap-2">
-                <code className="min-w-0 flex-1 truncate rounded-md bg-background px-3 py-2 font-mono text-sm">
+                <code className="min-w-0 flex-1 overflow-x-auto rounded-md bg-background px-3 py-2.5 font-mono text-sm whitespace-nowrap">
                   {command}
                 </code>
-                <Button variant="outline" size="icon" onClick={handleCopy}>
-                  <CopyIcon />
-                  <span className="sr-only">{t("buttons.copy")}</span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="size-11 shrink-0 md:size-9"
+                  onClick={handleCopy}
+                  aria-label={t("buttons.copy")}
+                >
+                  <CopyIcon aria-hidden="true" />
                 </Button>
               </div>
             </div>

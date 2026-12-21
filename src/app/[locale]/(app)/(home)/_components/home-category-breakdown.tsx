@@ -77,7 +77,7 @@ export function HomeCategoryBreakdown({
                   {/* Amount and share stacked in one column, so the row
                       keeps two items: the category and its figures. */}
                   <span className="flex shrink-0 flex-col items-end">
-                    <span className="text-xs font-semibold tabular-nums">
+                    <span className="text-xs font-semibold whitespace-nowrap tabular-nums">
                       {money(item.total)}
                     </span>
                     <span className="text-xs tabular-nums text-muted-foreground">

@@ -362,19 +362,19 @@ export function InvoicesView({
             }}
             className="w-full sm:w-auto"
           >
-            <ToggleGroupItem value="all" className="h-9 grow sm:h-7 sm:grow-0">
+            <ToggleGroupItem value="all" className="h-11 grow sm:h-7 sm:grow-0">
               {t("status.all")}
             </ToggleGroupItem>
-            <ToggleGroupItem value="CLOSED" className="h-9 grow sm:h-7 sm:grow-0">
+            <ToggleGroupItem value="CLOSED" className="h-11 grow sm:h-7 sm:grow-0">
               {t("status.closed")}
             </ToggleGroupItem>
-            <ToggleGroupItem value="OPEN" className="h-9 grow sm:h-7 sm:grow-0">
+            <ToggleGroupItem value="OPEN" className="h-11 grow sm:h-7 sm:grow-0">
               {t("status.open")}
             </ToggleGroupItem>
-            <ToggleGroupItem value="PARTIALLY_PAID" className="h-9 grow sm:h-7 sm:grow-0">
+            <ToggleGroupItem value="PARTIALLY_PAID" className="h-11 grow sm:h-7 sm:grow-0">
               {t("status.partiallyPaid")}
             </ToggleGroupItem>
-            <ToggleGroupItem value="PAID" className="h-9 grow sm:h-7 sm:grow-0">
+            <ToggleGroupItem value="PAID" className="h-11 grow sm:h-7 sm:grow-0">
               {t("status.paid")}
             </ToggleGroupItem>
           </ToggleGroup>

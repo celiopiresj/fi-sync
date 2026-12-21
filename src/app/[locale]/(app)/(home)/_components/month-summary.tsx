@@ -33,7 +33,7 @@ export function MonthSummary({ overview, visible }: MonthSummaryProps) {
       action={
         <span
           className={cn(
-            "text-xs font-semibold tabular-nums",
+            "text-xs font-semibold whitespace-nowrap tabular-nums",
             net >= 0 ? "text-positive" : "text-negative",
           )}
         >
@@ -45,13 +45,13 @@ export function MonthSummary({ overview, visible }: MonthSummaryProps) {
       <div className="grid grid-cols-2 gap-3">
         <MonthFlowTile
           tone="positive"
-          icon={<ArrowDownLeftIcon className="size-3.5" />}
+          icon={<ArrowDownLeftIcon aria-hidden="true" className="size-3.5" />}
           label={t("monthSummary.income")}
           value={money(overview.monthIncome)}
         />
         <MonthFlowTile
           tone="negative"
-          icon={<ArrowUpRightIcon className="size-3.5" />}
+          icon={<ArrowUpRightIcon aria-hidden="true" className="size-3.5" />}
           label={t("monthSummary.expenses")}
           value={money(overview.monthExpenses)}
         />

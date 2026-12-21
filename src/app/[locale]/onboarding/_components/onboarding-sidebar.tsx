@@ -70,16 +70,16 @@ export function OnboardingSidebar({ step }: OnboardingSidebarProps) {
                 )}
               >
                 {isCompleted ? (
-                  <CheckIcon className="size-4" weight="bold" />
+                  <CheckIcon className="size-4" weight="bold" aria-hidden="true" />
                 ) : (
-                  <Icon className="size-4" />
+                  <Icon className="size-4" aria-hidden="true" />
                 )}
               </div>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-semibold">
+                <span className="break-words text-sm font-semibold">
                   {t(`steps.${s.key}.label`)}
                 </span>
-                <span className="truncate text-xs opacity-70">
+                <span className="break-words text-xs opacity-70">
                   {t(`steps.${s.key}.shortDescription`)}
                 </span>
               </div>

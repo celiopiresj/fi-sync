@@ -30,29 +30,29 @@ export function TransactionTable({ source, header, accounts, categories, people,
         {header}
         <MonthTabs months={preview.months} value={preview.month} onChange={preview.changeMonth} />
         {query.data?.data && <MonthSummary summary={preview.summary} />}
-        <div className="flex flex-wrap items-center gap-2.5 px-5 py-3.5">
-          <ToggleGroup type="single" variant="tabs" size="sm" value={preview.direction} onValueChange={preview.changeDirection} aria-label={t("filters.label")}>
-            {PREVIEW_DIRECTIONS.map((direction) => <ToggleGroupItem key={direction} value={direction}>{t(`filters.${direction}`)}</ToggleGroupItem>)}
+        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5 sm:px-5">
+          <ToggleGroup type="single" variant="tabs" size="sm" value={preview.direction} onValueChange={preview.changeDirection} aria-label={t("filters.label")} className="w-full sm:w-auto">
+            {PREVIEW_DIRECTIONS.map((direction) => <ToggleGroupItem key={direction} value={direction} className="h-11 grow sm:h-8 sm:grow-0">{t(`filters.${direction}`)}</ToggleGroupItem>)}
           </ToggleGroup>
-          <SearchInput value={preview.search} onChange={preview.changeSearch} placeholder={t("filters.search")} clearLabel={t("filters.clear")} className="min-w-45 flex-1" />
-          <Button type="button" variant="outline" size="sm" disabled={query.isFetching} onClick={() => void query.refetch()}><ArrowsClockwiseIcon />{t("buttons.refresh")}</Button>
+          <SearchInput value={preview.search} onChange={preview.changeSearch} placeholder={t("filters.search")} clearLabel={t("filters.clear")} className="w-full sm:min-w-52 sm:flex-1" />
+          <Button type="button" variant="outline" size="sm" className="h-11 w-full sm:h-9 sm:w-auto" disabled={query.isFetching} onClick={() => void query.refetch()}><ArrowsClockwiseIcon aria-hidden="true" />{t("buttons.refresh")}</Button>
         </div>
 
-        {query.isPending && <p role="status" className="px-5 pb-5 text-sm text-muted-foreground">{common("status.loading")}</p>}
-        {(query.isError || query.data?.error) && <p role="alert" className="px-5 pb-5 text-sm text-negative">{query.data?.error ?? t("errors.provider.description")}</p>}
-        {query.data?.data && filteredRows.length === 0 && <Empty className="pb-10">
+        {query.isPending && <p role="status" className="px-4 pb-5 text-sm text-muted-foreground sm:px-5">{common("status.loading")}</p>}
+        {(query.isError || query.data?.error) && <p role="alert" className="px-4 pb-5 text-sm text-negative sm:px-5">{query.data?.error ?? t("errors.provider.description")}</p>}
+        {query.data?.data && filteredRows.length === 0 && <Empty className="px-4 py-12 sm:px-5">
           <EmptyHeader>
-            <EmptyMedia variant="icon">{filtered ? <MagnifyingGlassIcon /> : <CheckIcon />}</EmptyMedia>
+            <EmptyMedia variant="icon">{filtered ? <MagnifyingGlassIcon aria-hidden="true" /> : <CheckIcon aria-hidden="true" />}</EmptyMedia>
             <EmptyTitle>{filtered ? t("filters.empty") : t("table.empty.title")}</EmptyTitle>
             {!filtered && <EmptyDescription>{t("table.empty.description")}</EmptyDescription>}
           </EmptyHeader>
         </Empty>}
         {filteredRows.length > 0 && <PreviewRows preview={preview} />}
 
-        {(preview.hasPrevious || preview.hasNext) && <div className="flex items-center justify-end gap-3 border-t px-5 py-3">
+        {(preview.hasPrevious || preview.hasNext) && <div className="flex flex-wrap items-center justify-end gap-3 border-t px-4 py-3.5 sm:px-5">
           <span className="text-xs text-muted-foreground">{t("pagination.page", { page: preview.page })}</span>
-          <Button type="button" variant="outline" size="icon-sm" aria-label={t("buttons.previous")} disabled={query.isFetching || !preview.hasPrevious} onClick={preview.previousPage}><CaretLeftIcon /></Button>
-          <Button type="button" variant="outline" size="icon-sm" aria-label={t("buttons.next")} disabled={query.isFetching || !preview.hasNext} onClick={preview.nextPage}><CaretRightIcon /></Button>
+          <Button type="button" variant="outline" size="icon-sm" className="size-11 sm:size-8" aria-label={t("buttons.previous")} disabled={query.isFetching || !preview.hasPrevious} onClick={preview.previousPage}><CaretLeftIcon aria-hidden="true" /></Button>
+          <Button type="button" variant="outline" size="icon-sm" className="size-11 sm:size-8" aria-label={t("buttons.next")} disabled={query.isFetching || !preview.hasNext} onClick={preview.nextPage}><CaretRightIcon aria-hidden="true" /></Button>
         </div>}
       </Card>
 

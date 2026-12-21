@@ -62,7 +62,7 @@ export function CardTable({ accounts, onEdit, onToggleStatus, onDelete }: CardTa
                 <TableCell>
                   <div className="flex min-w-0 items-center gap-2">
                     <CardChip cards={account.cards} status={account.status} />
-                    <span className="min-w-0 truncate font-medium">{account.name}</span>
+                    <span className="min-w-0 break-words font-medium">{account.name}</span>
                     {!isActive && <Badge variant="secondary">{t("status.disabled")}</Badge>}
                   </div>
                 </TableCell>
@@ -79,12 +79,12 @@ export function CardTable({ accounts, onEdit, onToggleStatus, onDelete }: CardTa
                     <CardUsageBar usagePercent={account.usagePercent} tier={tier} />
                   </div>
                 </TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-right whitespace-nowrap tabular-nums">
                   {money(account.spent)}
                 </TableCell>
                 <TableCell
                   className={cn(
-                    "text-right tabular-nums",
+                    "text-right whitespace-nowrap tabular-nums",
                     account.availableLimit < 0 && "text-negative",
                   )}
                 >
@@ -98,14 +98,19 @@ export function CardTable({ accounts, onEdit, onToggleStatus, onDelete }: CardTa
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center justify-end gap-1">
-                    <Button variant="ghost" size="icon-sm" onClick={() => onEdit(account.id)}>
-                      <PencilSimpleIcon />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-11 sm:size-8"
+                      onClick={() => onEdit(account.id)}
+                    >
+                      <PencilSimpleIcon aria-hidden="true" />
                       <span className="sr-only">{t("buttons.edit")}</span>
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon-sm">
-                          <DotsThreeIcon />
+                        <Button variant="ghost" size="icon-sm" className="size-11 sm:size-8">
+                          <DotsThreeIcon aria-hidden="true" />
                           <span className="sr-only">{t("aria.menu")}</span>
                         </Button>
                       </DropdownMenuTrigger>

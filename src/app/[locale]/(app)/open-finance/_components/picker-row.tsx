@@ -86,7 +86,7 @@ export function PickerRow({
     <Item
       asChild
       size="sm"
-      className="h-9.5 min-h-9.5 w-full cursor-pointer justify-between rounded-none border-0 px-3 py-0 hover:bg-muted/50 disabled:pointer-events-none disabled:opacity-50"
+      className="h-auto min-h-11 w-full cursor-pointer justify-between gap-2 rounded-none border-0 px-3 py-2 hover:bg-muted/50 disabled:pointer-events-none disabled:opacity-50 sm:min-h-9.5 sm:py-0"
     >
       <button type="button" disabled={disabled || options.length === 0}>
         <ItemContent className="flex-none">
@@ -100,10 +100,10 @@ export function PickerRow({
             isFilled ? "text-foreground" : "text-primary",
           )}
         >
-          <span className="truncate">
+          <span className="break-words">
             {isFilled ? displayLabel : placeholder}
           </span>
-          <CaretRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <CaretRightIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         </span>
       </button>
     </Item>
@@ -126,7 +126,7 @@ export function PickerRow({
             type="button"
             onClick={() => choose(option.value)}
             className={cn(
-              "flex w-full items-center rounded-md px-2.5 py-2 text-left text-xs/relaxed transition-colors hover:bg-muted",
+              "flex min-h-11 w-full items-center rounded-md px-2.5 py-2 text-left text-xs/relaxed transition-colors hover:bg-muted sm:min-h-0",
               option.value === value && "bg-muted font-medium",
             )}
           >
@@ -151,7 +151,7 @@ export function PickerRow({
           <SheetContent
             side="bottom"
             closeLabel={label}
-            className="max-h-[85vh] gap-0"
+            className="data-[side=bottom]:max-h-[85dvh] gap-0"
           >
             <SheetHeader>
               <SheetTitle>{label}</SheetTitle>

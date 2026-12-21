@@ -15,12 +15,12 @@ export function PurchaseCell({ item }: { item: PayoffItem }) {
 
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="truncate text-sm font-medium">
+      <span className="break-words text-sm font-medium">
         {item.kind === "paid"
           ? t("table.paidAdjustment", { month: formatMonthShort(format, item.lastMonth) })
           : item.description}
       </span>
-      <span className="truncate text-xs text-muted-foreground">{item.cardName}</span>
+      <span className="break-words text-xs text-muted-foreground">{item.cardName}</span>
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function MoneyCell({
   return (
     <span
       className={cn(
-        "tabular-nums",
+        "whitespace-nowrap tabular-nums",
         muted ? "text-muted-foreground" : value < 0 ? "text-positive" : "text-negative",
         className,
       )}
@@ -94,7 +94,7 @@ export function ParcelSummary({ item }: { item: PayoffItem }) {
   if (item.kind === "paid") return null;
 
   return (
-    <span className="shrink-0">
+    <span className="min-w-0 break-words">
       {item.isInstallment
         ? t("table.mobileSummary", {
             count: item.remainingCount,

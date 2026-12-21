@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ArrowLeftIcon, ChartLineUpIcon, PiggyBankIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { KpiCard, KpiGrid } from "@/components/screen/kpi-card";
 import {
   Empty,
@@ -154,21 +155,21 @@ export function InvestmentAccountDetailView({
             </p>
           </div>
 
-          <div className="rounded-md border border-border">
+          <Card className="gap-0 overflow-hidden py-0">
             <div className="divide-y divide-border">
               {account.people.map((person) => (
                 <div
                   key={person.personId ?? "unattributed"}
-                  className="flex items-center justify-between gap-3 px-3 py-2.5"
+                  className="flex items-baseline justify-between gap-3 px-4 py-3"
                 >
-                  <span className="min-w-0 truncate text-sm">
+                  <span className="min-w-0 break-words text-sm">
                     {person.personId
                       ? formatPersonName(person.name)
                       : t("detail.people.unattributed")}
                   </span>
                   <span
                     className={cn(
-                      "shrink-0 text-sm font-medium tabular-nums",
+                      "shrink-0 whitespace-nowrap text-sm font-medium tabular-nums",
                       person.balance < 0 ? "text-negative" : "text-positive",
                     )}
                   >
@@ -177,7 +178,7 @@ export function InvestmentAccountDetailView({
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
@@ -185,23 +186,23 @@ export function InvestmentAccountDetailView({
         <h2 className="font-heading text-sm font-semibold text-foreground">{t("detail.movements.title")}</h2>
 
         {account.movements.length === 0 ? (
-          <Empty className="rounded-md border border-dashed border-border py-12">
+          <Empty className="rounded-2xl border border-dashed border-border py-12">
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <Icon />
+                <Icon aria-hidden="true" />
               </EmptyMedia>
               <EmptyTitle>{t("detail.movements.empty")}</EmptyTitle>
               <EmptyDescription>{t("empty.description")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
-          <div className="rounded-md border border-border">
+          <Card className="gap-0 overflow-hidden py-0">
             <div className="divide-y divide-border">
               {account.movements.map((movement) => (
                 <MovementRow key={movement.id} movement={movement} money={money} />
               ))}
             </div>
-          </div>
+          </Card>
         )}
       </div>
 
@@ -232,23 +233,23 @@ function MovementRow({
   const format = useFormatter();
 
   return (
-    <div className="flex items-center gap-3 px-3 py-2.5">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="min-w-0 truncate text-sm font-medium">
+    <div className="flex items-start justify-between gap-3 px-4 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="break-words text-sm font-medium">
           {movement.description}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="secondary" className="shrink-0">
             {t(`movement.fields.kind.${movement.kind.toLowerCase()}`)}
           </Badge>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs whitespace-nowrap text-muted-foreground">
             {format.dateTime(movement.date, DATE_ONLY_FORMAT_OPTIONS)}
           </span>
           {/* At most one — a movement is attributed to a single person
               (the form has no split editor). Left out entirely when it's
               unattributed, which reads as "yours" everywhere else. */}
           {movement.person && (
-            <span className="min-w-0 truncate text-xs text-muted-foreground">
+            <span className="break-words text-xs text-muted-foreground">
               · {formatPersonName(movement.person.name)}
             </span>
           )}
@@ -256,7 +257,7 @@ function MovementRow({
       </div>
       <span
         className={cn(
-          "shrink-0 text-sm font-medium tabular-nums",
+          "shrink-0 whitespace-nowrap text-sm font-medium tabular-nums",
           movement.amount < 0 ? "text-negative" : "text-positive",
         )}
       >

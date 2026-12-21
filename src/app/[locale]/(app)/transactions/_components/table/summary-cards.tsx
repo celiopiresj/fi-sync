@@ -159,7 +159,7 @@ export function SummaryCards({
             </span>
             <span
               className={cn(
-                "font-heading text-3xl font-bold tracking-tight tabular-nums",
+                "font-heading text-3xl font-bold tracking-tight whitespace-nowrap tabular-nums",
                 accountKind === "credit"
                   ? spent > 0
                     ? "text-negative"
@@ -193,13 +193,13 @@ export function SummaryCards({
                 />
               </div>
 
-              <div className="flex items-center gap-4">
-                <span className="flex items-center gap-1.5 text-xs text-foreground">
-                  <span className="size-2 shrink-0 rounded-full bg-positive" />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-foreground tabular-nums">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-positive" />
                   {t("summary.legendIncome", { value: money(income) })}
                 </span>
-                <span className="flex items-center gap-1.5 text-xs text-foreground">
-                  <span className="size-2 shrink-0 rounded-full bg-negative" />
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-foreground tabular-nums">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-negative" />
                   {t("summary.legendExpenses", {
                     value: money(Math.abs(expenses)),
                   })}

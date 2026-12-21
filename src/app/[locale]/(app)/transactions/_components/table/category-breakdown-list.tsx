@@ -79,10 +79,10 @@ export function CategoryBreakdownList({
             type="button"
             disabled={isOther}
             onClick={() => onSelectCategory(item.id)}
-            className="flex flex-col gap-1 text-left disabled:cursor-default">
-            <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-xs">{item.name}</span>
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+            className="flex min-h-11 flex-col justify-center gap-1 text-left disabled:cursor-default sm:min-h-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <span className="min-w-0 break-words text-xs">{item.name}</span>
+              <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground">
                 {format.number(item.total, {
                   style: "currency",
                   currency: "BRL",

@@ -264,11 +264,11 @@ export function BatchTransactionMobile({
                 <button
                   type="button"
                   onClick={() => setExpandedIndex(isExpanded ? null : index)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   <span
                     className={cn(
-                      "min-w-0 flex-1 truncate text-sm font-medium",
+                      "min-w-0 flex-1 break-words text-sm font-medium",
                       !row.description.trim() && "text-muted-foreground",
                     )}
                   >
@@ -277,7 +277,7 @@ export function BatchTransactionMobile({
                   {signedAmount !== null && (
                     <span
                       className={cn(
-                        "shrink-0 text-sm font-semibold tabular-nums",
+                        "shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums",
                         signedAmount < 0 ? "text-negative" : "text-positive",
                       )}
                     >
@@ -289,10 +289,10 @@ export function BatchTransactionMobile({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  className="shrink-0"
+                  className="size-11 shrink-0 sm:size-8"
                   onClick={() => handleDeleteRow(index)}
                 >
-                  <TrashIcon />
+                  <TrashIcon aria-hidden="true" />
                   <span className="sr-only">{t("batch.removeRow")}</span>
                 </Button>
               </div>

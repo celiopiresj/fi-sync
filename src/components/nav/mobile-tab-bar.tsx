@@ -27,7 +27,7 @@ export function MobileTabBar() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-border/80 bg-background/85 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-xs md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid min-h-17 grid-cols-5 border-t border-border/80 bg-background/90 pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-xs backdrop-blur-md md:hidden"
       aria-label={t("aria.primaryNavigation")}
     >
       {leftItems.map(({ href, labelKey, icon: Icon }) => {
@@ -37,13 +37,14 @@ export function MobileTabBar() {
           <Link
             key={href}
             href={href}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 text-muted-foreground transition-transform duration-150 active:scale-95",
-              isActive && "text-primary font-semibold",
+              "flex min-h-11 flex-col items-center justify-center gap-1 py-2 text-muted-foreground transition-transform duration-150 active:scale-95",
+              isActive && "font-semibold text-primary",
             )}
           >
-            <Icon weight={isActive ? "fill" : "regular"} className="size-5.5" />
-            <span className="text-[10px] tracking-tight">{t(`nav.${labelKey}`)}</span>
+            <Icon aria-hidden="true" weight={isActive ? "fill" : "regular"} className="size-5.5" />
+            <span className="text-[11px] leading-none tracking-tight">{t(`nav.${labelKey}`)}</span>
           </Link>
         );
       })}
@@ -58,13 +59,14 @@ export function MobileTabBar() {
           <Link
             key={href}
             href={href}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center gap-1 text-muted-foreground transition-transform duration-150 active:scale-95",
-              isActive && "text-primary font-semibold",
+              "flex min-h-11 flex-col items-center justify-center gap-1 py-2 text-muted-foreground transition-transform duration-150 active:scale-95",
+              isActive && "font-semibold text-primary",
             )}
           >
-            <Icon weight={isActive ? "fill" : "regular"} className="size-5.5" />
-            <span className="text-[10px] tracking-tight">{t(`nav.${labelKey}`)}</span>
+            <Icon aria-hidden="true" weight={isActive ? "fill" : "regular"} className="size-5.5" />
+            <span className="text-[11px] leading-none tracking-tight">{t(`nav.${labelKey}`)}</span>
           </Link>
         );
       })}

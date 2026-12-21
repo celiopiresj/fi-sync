@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { sumAmounts } from "../_lib/budget-calculations";
 import { BudgetItemRow } from "./budget-item-row";
+import { Card } from "@/components/ui/card";
 import { BudgetItemCard } from "./budget-item-card";
 import type { BudgetItemWithSpending } from "../_types/types";
 
@@ -38,37 +39,40 @@ export function BudgetGroupSection({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "size-2.5 rounded-full",
-              isGroupOverBudget ? "bg-negative" : "bg-positive",
-            )}
-          />
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground">
-            {name}
-          </h3>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+      <div className="flex flex-col gap-2 border-b border-border pb-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-2.5 shrink-0 rounded-full",
+                isGroupOverBudget ? "bg-negative" : "bg-positive",
+              )}
+            />
+            <h3 className="min-w-0 break-words text-xs font-extrabold tracking-wider text-foreground uppercase">
+              {name}
+            </h3>
+          </div>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
             {t("group.categoryCount", { count: items.length })}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <span className={cn(isGroupOverBudget && "text-negative")}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs font-semibold sm:shrink-0 sm:justify-end">
+          <span className={cn("whitespace-nowrap tabular-nums", isGroupOverBudget && "text-negative")}>
             {t("group.spentLabel", { value: spentFormatted })}
           </span>
-          <span className="font-normal text-muted-foreground">
+          <span className="whitespace-nowrap font-normal tabular-nums text-muted-foreground">
             {t("group.limitLabel", { value: limitFormatted })}
           </span>
         </div>
       </div>
 
       {viewMode === "list" ? (
-        <div className="divide-y rounded-lg border bg-card px-4">
+        <Card className="gap-0 divide-y divide-border/70 px-4 py-0">
           {items.map((item) => (
             <BudgetItemRow key={item.id} item={item} />
           ))}
-        </div>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {items.map((item) => (

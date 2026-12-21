@@ -81,11 +81,11 @@ const TYPE_TEXT: Record<Exclude<FilterType, "all">, string> = {
 };
 
 const TYPE_ICON: Record<Exclude<FilterType, "all">, ReactNode> = {
-  EXPENSE: <TrendDownIcon className="size-3" />,
-  INCOME: <TrendUpIcon className="size-3" />,
-  INVESTMENT: <PiggyBankIcon className="size-3" />,
-  LOAN: <HandCoinsIcon className="size-3" />,
-  CARD_PAYMENT: <CreditCardIcon className="size-3" />,
+  EXPENSE: <TrendDownIcon className="size-3" aria-hidden="true" />,
+  INCOME: <TrendUpIcon className="size-3" aria-hidden="true" />,
+  INVESTMENT: <PiggyBankIcon className="size-3" aria-hidden="true" />,
+  LOAN: <HandCoinsIcon className="size-3" aria-hidden="true" />,
+  CARD_PAYMENT: <CreditCardIcon className="size-3" aria-hidden="true" />,
 };
 
 export function CategoriesView({ data }: CategoriesViewProps) {
@@ -264,7 +264,7 @@ export function CategoriesView({ data }: CategoriesViewProps) {
               <Card
                 key={cat.id}
                 radius="lg"
-                className="flex-row items-center justify-between gap-3 px-4 py-3 transition-shadow hover:shadow-md"
+                className="flex-row flex-wrap items-center justify-between gap-2.5 px-4 py-3 transition-shadow hover:shadow-md"
                 onClick={() => {
                   if (!isSystem) setDialogState({ mode: "edit", row: cat });
                 }}>
@@ -280,10 +280,11 @@ export function CategoriesView({ data }: CategoriesViewProps) {
                     )}>
                     {createElement(resolveCategoryIcon(cat.icon), {
                       className: "size-5",
+                      "aria-hidden": true,
                     })}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="truncate text-xs font-bold">{cat.name}</h3>
+                    <h3 className="break-words text-sm font-semibold">{cat.name}</h3>
                     <span
                       className={cn(
                         "flex items-center gap-1 text-xs font-semibold",
@@ -302,12 +303,13 @@ export function CategoriesView({ data }: CategoriesViewProps) {
                     <Button
                       variant="ghost"
                       size="icon-sm"
+                      className="size-11 sm:size-8"
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeletingCategory(cat);
                       }}
                       aria-label={t("buttons.delete")}>
-                      <TrashIcon />
+                      <TrashIcon aria-hidden="true" />
                     </Button>
                   )}
                 </div>

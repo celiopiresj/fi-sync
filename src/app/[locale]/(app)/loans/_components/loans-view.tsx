@@ -299,13 +299,13 @@ export function LoansView({ initialLoans, people, accounts }: LoansViewProps) {
                 return (
                   <Card key={loan.id} radius="lg">
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-3 text-base">
+                      <CardTitle className="flex items-start gap-3 text-base">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                          <HandCoinsIcon weight="fill" className="size-5 text-muted-foreground" />
+                          <HandCoinsIcon weight="fill" className="size-5 text-muted-foreground" aria-hidden="true" />
                         </span>
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate">{loan.person.name}</span>
-                          <span className="truncate text-xs font-normal text-muted-foreground">
+                          <span className="break-words">{loan.person.name}</span>
+                          <span className="break-words text-xs font-normal text-muted-foreground">
                             {loan.description}
                           </span>
                         </span>
@@ -313,8 +313,8 @@ export function LoansView({ initialLoans, people, accounts }: LoansViewProps) {
                       <CardAction>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon-sm">
-                              <DotsThreeIcon />
+                            <Button variant="ghost" size="icon-sm" className="size-11 sm:size-8">
+                              <DotsThreeIcon aria-hidden="true" />
                               <span className="sr-only">{t("aria.menu")}</span>
                             </Button>
                           </DropdownMenuTrigger>
@@ -339,7 +339,7 @@ export function LoansView({ initialLoans, people, accounts }: LoansViewProps) {
                         <span className="text-xs text-muted-foreground">
                           {t("card.remaining")}
                         </span>
-                        <span className="text-2xl font-bold tabular-nums text-negative">
+                        <span className="text-2xl font-bold whitespace-nowrap tabular-nums text-negative">
                           {money(loan.remainingTotal)}
                         </span>
                         <span className="text-xs text-muted-foreground">

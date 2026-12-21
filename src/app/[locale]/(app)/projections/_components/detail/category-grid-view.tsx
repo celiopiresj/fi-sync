@@ -233,7 +233,7 @@ export function CategoryGridView({
                 <span className="block text-base font-bold tabular-nums text-positive">
                   {money(totals.totalReceitas, true)}
                 </span>
-                <span className="text-[10px] font-medium text-muted-foreground">
+                <span className="text-[11px] font-medium text-muted-foreground">
                   {t("coverage", { percentage: coveragePercentage })}
                 </span>
               </div>
@@ -248,24 +248,24 @@ export function CategoryGridView({
                 receivables.map((inc, i) => (
                   <div
                     key={inc.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5 transition-all hover:bg-muted/70"
+                    className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-muted/40 p-3.5 transition-colors hover:bg-muted/70"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-positive shadow-2xs">
                         {i % 2 === 0 ? (
-                          <BriefcaseIcon className="size-4" />
+                          <BriefcaseIcon className="size-4" aria-hidden="true" />
                         ) : (
-                          <LaptopIcon className="size-4" />
+                          <LaptopIcon className="size-4" aria-hidden="true" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
+                        <p className="break-words text-sm font-semibold text-foreground">
                           {inc.name}
                         </p>
-                        <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>Data: {shortDate(inc.date)}</span>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          <span className="whitespace-nowrap">Data: {shortDate(inc.date)}</span>
                           {inc.categoryName && (
-                            <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            <span className="rounded bg-positive/10 px-1.5 py-0.5 text-[11px] font-semibold text-positive">
                               {inc.categoryName}
                             </span>
                           )}
@@ -274,7 +274,7 @@ export function CategoryGridView({
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <span className="text-sm font-bold tabular-nums text-positive">
+                      <span className="text-sm font-bold whitespace-nowrap tabular-nums text-positive">
                         {money(inc.amount, true)}
                       </span>
                     </div>
@@ -284,9 +284,9 @@ export function CategoryGridView({
 
               <Link
                 href="/transactions"
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-positive/50 hover:bg-positive/5 hover:text-positive"
+                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-positive/50 hover:bg-positive/5 hover:text-positive"
               >
-                <PlusIcon className="size-3.5" />
+                <PlusIcon className="size-3.5" aria-hidden="true" />
                 <span>{t("addIncome")}</span>
               </Link>
             </div>
@@ -358,12 +358,12 @@ export function CategoryGridView({
       <div className="xl:col-span-6 2xl:col-span-4">
         <Card className="overflow-hidden">
           <CardContent className="p-0">
-            <div className="flex items-center justify-between border-b border-border p-5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400">
-                  <CreditCardIcon className="size-4" />
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border p-5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-negative/25 bg-negative/10 text-negative">
+                  <CreditCardIcon className="size-4" aria-hidden="true" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-foreground">
                     {t("cardsTitle")}
                   </h3>
@@ -372,11 +372,11 @@ export function CategoryGridView({
                   </p>
                 </div>
               </div>
-              <div className="text-right">
-                <span className="block text-base font-bold tabular-nums text-foreground">
+              <div className="shrink-0 text-right">
+                <span className="block text-base font-bold whitespace-nowrap tabular-nums text-foreground">
                   {money(totals.totalCartoes)}
                 </span>
-                <span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                <span className="text-[11px] font-semibold text-negative">
                   {t("activeCards", { count: cards.length })}
                 </span>
               </div>
@@ -596,12 +596,12 @@ export function CategoryGridView({
                   })
                   .map((group) => (
                     <div key={group.day} className="space-y-2">
-                      <div className="flex items-center justify-between px-1">
-                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                          <span className="size-2 rounded-full bg-amber-500" />
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-warning">
+                          <span className="size-2 shrink-0 rounded-full bg-warning" aria-hidden="true" />
                           VENCIMENTO EM {shortDate(group.date)}
                         </span>
-                        <span className="text-xs font-bold tabular-nums text-foreground">
+                        <span className="text-xs font-bold whitespace-nowrap tabular-nums text-foreground">
                           Subtotal: {money(group.subtotal)}
                         </span>
                       </div>
@@ -610,21 +610,21 @@ export function CategoryGridView({
                         {group.items.map((bill) => (
                           <div
                             key={bill.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3 transition-all hover:bg-muted/70"
+                            className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-muted/40 p-3 transition-colors hover:bg-muted/70"
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card shadow-2xs">
                                 {renderBillCategoryIcon(bill.categoryName)}
                               </div>
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-foreground">
+                                <p className="break-words text-sm font-semibold text-foreground">
                                   {bill.name}
                                 </p>
-                                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                                  <span>{shortDate(bill.date)}</span>
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                                  <span className="whitespace-nowrap">{shortDate(bill.date)}</span>
                                   {bill.categoryName && (
                                     <>
-                                      <span>•</span>
+                                      <span aria-hidden="true">•</span>
                                       <span>{bill.categoryName}</span>
                                     </>
                                   )}
@@ -632,7 +632,7 @@ export function CategoryGridView({
                               </div>
                             </div>
 
-                            <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
+                            <span className="shrink-0 text-sm font-bold whitespace-nowrap tabular-nums text-foreground">
                               {money(bill.amount)}
                             </span>
                           </div>
@@ -648,12 +648,12 @@ export function CategoryGridView({
         {/* Card 2: Outros Gastos (Variáveis / Pontuais) - Apenas o total consolidado */}
         <Card>
           <CardContent className="p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                  <ShoppingBagIcon className="size-4" />
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+                  <ShoppingBagIcon className="size-4" aria-hidden="true" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-foreground">
                     Outros Gastos (Variáveis)
                   </h3>
@@ -662,11 +662,11 @@ export function CategoryGridView({
                   </p>
                 </div>
               </div>
-              <div className="text-right">
-                <span className="block text-base font-bold tabular-nums text-foreground">
+              <div className="shrink-0 text-right">
+                <span className="block text-base font-bold whitespace-nowrap tabular-nums text-foreground">
                   {money(otherExpensesTotal)}
                 </span>
-                <span className="text-[10px] font-medium text-muted-foreground">
+                <span className="text-[11px] font-medium text-muted-foreground">
                   {otherShare}% das saídas
                 </span>
               </div>

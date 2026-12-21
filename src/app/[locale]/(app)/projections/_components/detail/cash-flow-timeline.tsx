@@ -104,7 +104,7 @@ export function CashFlowTimeline({ milestones, monthLabel }: CashFlowTimelinePro
               </span>
             </div>
             {narrative && (
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {narrative}
               </p>
             )}
@@ -112,15 +112,15 @@ export function CashFlowTimeline({ milestones, monthLabel }: CashFlowTimelinePro
 
           {/* Controles de Visualização Alinhados à Direita: Toggle de Abas no topo + Legenda abaixo */}
           <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Toggle de Filtro Rápido */}
               {milestones.length > 7 && (
-                <div className="flex items-center rounded-lg bg-muted p-0.5 text-xs font-medium">
+                <div className="flex flex-wrap items-center rounded-lg bg-muted p-0.5 text-xs font-medium">
                   <button
                     type="button"
                     onClick={() => setFilterMode("main")}
                     className={cn(
-                      "rounded-md px-2.5 py-1 text-[11px] transition-all",
+                      "min-h-11 rounded-md px-2.5 py-1.5 text-xs transition-colors sm:min-h-0 sm:py-1 sm:text-[11px]",
                       filterMode === "main"
                         ? "bg-card font-semibold text-foreground shadow-2xs"
                         : "text-muted-foreground hover:text-foreground",
@@ -132,7 +132,7 @@ export function CashFlowTimeline({ milestones, monthLabel }: CashFlowTimelinePro
                     type="button"
                     onClick={() => setFilterMode("all")}
                     className={cn(
-                      "rounded-md px-2.5 py-1 text-[11px] transition-all",
+                      "min-h-11 rounded-md px-2.5 py-1.5 text-xs transition-colors sm:min-h-0 sm:py-1 sm:text-[11px]",
                       filterMode === "all"
                         ? "bg-card font-semibold text-foreground shadow-2xs"
                         : "text-muted-foreground hover:text-foreground",
@@ -151,33 +151,33 @@ export function CashFlowTimeline({ milestones, monthLabel }: CashFlowTimelinePro
                     variant="outline"
                     size="icon-xs"
                     onClick={() => scroll("left")}
-                    className="size-6 rounded-md text-muted-foreground hover:text-foreground"
+                    className="size-11 rounded-md text-muted-foreground hover:text-foreground sm:size-7"
                     aria-label="Rolar para esquerda"
                   >
-                    <CaretLeftIcon className="size-3.5" />
+                    <CaretLeftIcon className="size-3.5" aria-hidden="true" />
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     size="icon-xs"
                     onClick={() => scroll("right")}
-                    className="size-6 rounded-md text-muted-foreground hover:text-foreground"
+                    className="size-11 rounded-md text-muted-foreground hover:text-foreground sm:size-7"
                     aria-label="Rolar para direita"
                   >
-                    <CaretRightIcon className="size-3.5" />
+                    <CaretRightIcon className="size-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               )}
             </div>
 
             {/* Legenda Alinhada à Direita */}
-            <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
-                <span className="size-2 rounded-full bg-positive shrink-0" />
+                <span className="size-2 shrink-0 rounded-full bg-positive" aria-hidden="true" />
                 {t("positiveBalance")}
               </span>
               <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
-                <span className="size-2 rounded-full bg-rose-500 shrink-0" />
+                <span className="size-2 shrink-0 rounded-full bg-negative" aria-hidden="true" />
                 {t("negativeBalance")}
               </span>
             </div>
@@ -191,7 +191,7 @@ export function CashFlowTimeline({ milestones, monthLabel }: CashFlowTimelinePro
             className={cn(
               "w-full min-w-0",
               filterMode === "main"
-                ? "grid grid-cols-2 sm:grid-cols-3 md:grid-flow-col md:grid-rows-1 md:auto-cols-fr gap-2.5"
+                ? "grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:grid-cols-3 md:grid-flow-col md:grid-rows-1 md:auto-cols-fr"
                 : "flex gap-2.5 overflow-x-auto pb-2 pt-1 scroll-smooth scrollbar-thin snap-x",
             )}
           >
@@ -203,71 +203,68 @@ export function CashFlowTimeline({ milestones, monthLabel }: CashFlowTimelinePro
                 <div
                   key={idx}
                   className={cn(
-                    "flex flex-col justify-between rounded-xl border p-3 transition-all min-w-0 min-h-[118px]",
+                    "flex min-h-30 min-w-0 flex-col justify-between rounded-xl border p-3 transition-colors",
                     filterMode === "all" ? "w-44 shrink-0 snap-start" : "w-full",
                     isCritical
-                      ? "border-rose-400 bg-rose-50/80 ring-2 ring-rose-500/30 dark:border-rose-900 dark:bg-rose-950/40"
-                    : isPositive
-                    ? "border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-950 dark:bg-emerald-950/20"
-                    : "border-rose-200/80 bg-rose-50/30 dark:border-rose-950 dark:bg-rose-950/15",
-                )}
-              >
-                <div>
-                  <div className="mb-1 flex items-center justify-between gap-1">
-                    <span
-                      className={cn(
-                        "rounded px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap",
-                        isCritical
-                          ? "bg-rose-600 text-white"
-                          : isPositive
-                          ? "bg-positive text-positive-foreground"
-                          : "border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300",
-                      )}
-                    >
-                      {m.dateLabel}
-                    </span>
-                    {m.delta !== 0 && (
+                      ? "border-negative/50 bg-negative/10 ring-2 ring-negative/30"
+                      : isPositive
+                        ? "border-positive/35 bg-positive/5"
+                        : "border-negative/25 bg-negative/5",
+                  )}
+                >
+                  <div>
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
                       <span
                         className={cn(
-                          "text-[11px] font-semibold tabular-nums whitespace-nowrap",
-                          m.delta > 0 ? "text-positive" : "text-rose-600 dark:text-rose-400",
+                          "rounded px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap",
+                          isCritical
+                            ? "bg-negative text-white"
+                            : isPositive
+                              ? "bg-positive text-white"
+                              : "border border-negative/30 bg-negative/10 text-negative",
                         )}
                       >
-                        {m.delta > 0 ? "+" : ""}
-                        {Math.round(m.delta)}
+                        {m.dateLabel}
                       </span>
+                      {m.delta !== 0 && (
+                        <span
+                          className={cn(
+                            "text-[11px] font-semibold whitespace-nowrap tabular-nums",
+                            m.delta > 0 ? "text-positive" : "text-negative",
+                          )}
+                        >
+                          {m.delta > 0 ? "+" : ""}
+                          {Math.round(m.delta)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 break-words text-xs font-semibold text-foreground">
+                      {m.title}
+                    </p>
+                    {m.subtitle && (
+                      <p className="break-words text-[11px] text-muted-foreground">
+                        {m.subtitle}
+                      </p>
                     )}
                   </div>
-                  <p
-                    className="mt-1 line-clamp-1 text-xs font-semibold text-foreground"
-                    title={m.title}
-                  >
-                    {m.title}
-                  </p>
-                  {m.subtitle && (
-                    <p className="line-clamp-1 text-[11px] text-muted-foreground">
-                      {m.subtitle}
-                    </p>
-                  )}
-                </div>
 
-                <div className="mt-3 flex items-baseline justify-between border-t border-border/80 pt-2 text-[11px]">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-                    {balanceLabel}:
-                  </span>
-                  <span
-                    className={cn(
-                      "font-bold tabular-nums whitespace-nowrap",
-                      isPositive ? "text-positive" : "text-rose-600 dark:text-rose-400",
-                    )}
-                  >
-                    {money(m.balanceAfter)}
-                  </span>
+                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 border-t border-border/80 pt-2 text-[11px]">
+                    <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase whitespace-nowrap">
+                      {balanceLabel}:
+                    </span>
+                    <span
+                      className={cn(
+                        "font-bold whitespace-nowrap tabular-nums",
+                        isPositive ? "text-positive" : "text-negative",
+                      )}
+                    >
+                      {money(m.balanceAfter)}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
       </div>
     </CardContent>
   </Card>

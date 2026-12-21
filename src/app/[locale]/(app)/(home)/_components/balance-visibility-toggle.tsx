@@ -19,9 +19,13 @@ export function BalanceVisibilityToggle({ visible, onToggle }: BalanceVisibility
       onClick={onToggle}
       aria-pressed={!visible}
       aria-label={t(visible ? "hideBalances" : "showBalances")}
-      className="shrink-0 text-muted-foreground shadow-xs"
+      className="size-11 shrink-0 text-muted-foreground shadow-xs md:size-9"
     >
-      {visible ? <EyeIcon className="size-5" /> : <EyeSlashIcon className="size-5" />}
+      {visible ? (
+        <EyeIcon aria-hidden="true" className="size-5" />
+      ) : (
+        <EyeSlashIcon aria-hidden="true" className="size-5" />
+      )}
     </Button>
   );
 }

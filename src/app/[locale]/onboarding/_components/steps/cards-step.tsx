@@ -458,14 +458,14 @@ function CardPreview({
         colorStyle,
       )}>
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-base font-semibold">{name}</span>
-        <CreditCardIcon className="size-6 shrink-0" />
+        <span className="min-w-0 break-words text-base font-semibold">{name}</span>
+        <CreditCardIcon className="size-6 shrink-0" aria-hidden="true" />
       </div>
       <div>
         <span className="block text-xs font-semibold uppercase opacity-80">
           {t("steps.cards.previewLimit")}
         </span>
-        <span className="text-lg font-bold tabular-nums">
+        <span className="text-lg font-bold whitespace-nowrap tabular-nums">
           {limit ? `R$ ${limit}` : "—"}
         </span>
       </div>
