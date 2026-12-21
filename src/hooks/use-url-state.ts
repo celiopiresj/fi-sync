@@ -71,7 +71,10 @@ function writeUrlParams(updates: Record<string, string | null>) {
       changed = true;
     }
   }
-  if (changed) window.history.replaceState(null, "", url);
+  // Pass a string (not the URL instance): SerwistProvider intercepts
+  // replaceState and forwards arg[2] to ServiceWorker.postMessage,
+  // where a URL object fails structured cloning (DataCloneError).
+  if (changed) window.history.replaceState(null, "", url.href);
 }
 
 // One value in one query param.
