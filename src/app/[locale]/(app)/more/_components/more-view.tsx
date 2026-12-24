@@ -22,6 +22,7 @@ import {
   CaretRightIcon,
   ChartBarIcon,
   ChartPieSliceIcon,
+  EnvelopeSimpleIcon,
   GlobeIcon,
   GoogleLogoIcon,
   MoonIcon,
@@ -189,9 +190,44 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
             href="/telegram"
           />
 
+          {mounted && googleLink.email && !googleLink.isEmailVerified && (
+            <button
+              type="button"
+              disabled={googleLink.isSendingVerification || googleLink.verificationSent}
+              onClick={() => {
+                void googleLink.sendVerificationEmail("/more");
+              }}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 active:bg-muted/60 disabled:pointer-events-none disabled:opacity-80"
+            >
+              <RowIcon icon={EnvelopeSimpleIcon} />
+              <RowContent
+                title={t("rows.verifyEmail.title")}
+                subtitle={
+                  googleLink.verificationSent
+                    ? t("rows.verifyEmail.subtitleSent")
+                    : t("rows.verifyEmail.subtitlePending")
+                }
+              />
+              {googleLink.verificationSent ? (
+                <span className="shrink-0 rounded-full bg-positive/10 px-2.5 py-0.5 text-xs font-medium text-positive">
+                  {t("rows.verifyEmail.sentBadge")}
+                </span>
+              ) : (
+                <span className="shrink-0 text-xs font-medium text-warning">
+                  {t("rows.verifyEmail.action")}
+                </span>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
-            disabled={googleLink.isLoading || googleLink.isLinking || googleLink.isLinked}
+            disabled={
+              googleLink.isLoading ||
+              googleLink.isLinking ||
+              googleLink.isLinked ||
+              !googleLink.isEmailVerified
+            }
             onClick={() => {
               void googleLink.linkGoogle("/more");
             }}
@@ -203,7 +239,9 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
               subtitle={
                 googleLink.isLinked
                   ? t("rows.google.subtitleLinked")
-                  : t("rows.google.subtitleUnlinked")
+                  : !googleLink.isEmailVerified
+                    ? t("rows.google.subtitleVerifyFirst")
+                    : t("rows.google.subtitleUnlinked")
               }
             />
             {googleLink.isLinked ? (

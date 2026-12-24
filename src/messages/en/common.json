@@ -37,6 +37,10 @@
     "linkGoogle": "Link Google account",
     "googleLinked": "Google linked",
     "linkGoogleError": "Couldn't link your Google account. Please try again.",
+    "verifyEmail": "Verify email",
+    "verifyEmailSent": "Verification link sent to your email.",
+    "verifyEmailError": "Couldn't send verification email. Please try again.",
+    "verifyEmailFirst": "Verify your email before linking your Google account.",
     "signOut": "Sign out"
   },
   "language": {

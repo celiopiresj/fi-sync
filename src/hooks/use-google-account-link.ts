@@ -10,7 +10,13 @@ const LINKED_ACCOUNTS_QUERY_KEY = ["auth", "linked-accounts"] as const;
 
 export function useGoogleAccountLink(enabled = true) {
   const t = useTranslations("common");
+  const { data: session } = authClient.useSession();
   const [isLinking, setIsLinking] = useState(false);
+  const [isSendingVerification, setIsSendingVerification] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
+
+  const email = session?.user?.email ?? "";
+  const isEmailVerified = Boolean(session?.user?.emailVerified);
 
   const accountsQuery = useQuery({
     queryKey: LINKED_ACCOUNTS_QUERY_KEY,
@@ -29,8 +35,33 @@ export function useGoogleAccountLink(enabled = true) {
     accountsQuery.data?.some((account) => account.providerId === "google") ??
     false;
 
+  async function sendVerificationEmail(callbackURL: string) {
+    if (!email || isSendingVerification || isEmailVerified) return;
+    setIsSendingVerification(true);
+    try {
+      const result = await authClient.sendVerificationEmail({
+        email,
+        callbackURL,
+      });
+      if (result?.error) {
+        toast.error(t("userMenu.verifyEmailError"));
+      } else {
+        setVerificationSent(true);
+        toast.success(t("userMenu.verifyEmailSent"));
+      }
+    } catch {
+      toast.error(t("userMenu.verifyEmailError"));
+    } finally {
+      setIsSendingVerification(false);
+    }
+  }
+
   async function linkGoogle(callbackURL: string) {
     if (isLinking || isLinked) return;
+    if (!isEmailVerified) {
+      toast.error(t("userMenu.verifyEmailFirst"));
+      return;
+    }
     setIsLinking(true);
     try {
       const result = await authClient.linkSocial({
@@ -39,7 +70,14 @@ export function useGoogleAccountLink(enabled = true) {
       });
       if (result?.error) {
         setIsLinking(false);
-        toast.error(t("userMenu.linkGoogleError"));
+        const code = String(
+          (result.error as { code?: string }).code ?? "",
+        ).toUpperCase();
+        toast.error(
+          code === "EMAIL_NOT_VERIFIED"
+            ? t("userMenu.verifyEmailFirst")
+            : t("userMenu.linkGoogleError"),
+        );
       }
     } catch {
       setIsLinking(false);
@@ -48,9 +86,14 @@ export function useGoogleAccountLink(enabled = true) {
   }
 
   return {
+    email,
+    isEmailVerified,
     isLinked,
     isLoading: accountsQuery.isLoading,
     isLinking,
+    isSendingVerification,
+    verificationSent,
+    sendVerificationEmail,
     linkGoogle,
   };
 }

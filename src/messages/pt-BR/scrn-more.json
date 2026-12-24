@@ -41,8 +41,16 @@
       "title": "Conta Google",
       "subtitleLinked": "Você pode entrar com Google ou e-mail e senha",
       "subtitleUnlinked": "Vincule para entrar também com o Google",
+      "subtitleVerifyFirst": "Verifique seu e-mail acima para liberar o vínculo",
       "linkedBadge": "Vinculada",
       "linkAction": "Vincular"
+    },
+    "verifyEmail": {
+      "title": "Verificar e-mail",
+      "subtitlePending": "Confirme seu e-mail para proteger sua conta e vincular o Google",
+      "subtitleSent": "Enviamos um link para sua caixa de entrada",
+      "action": "Enviar link",
+      "sentBadge": "Enviado"
     },
     "theme": {
       "title": "Tema"

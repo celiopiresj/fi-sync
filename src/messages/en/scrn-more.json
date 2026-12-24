@@ -41,8 +41,16 @@
       "title": "Google account",
       "subtitleLinked": "You can sign in with Google or email and password",
       "subtitleUnlinked": "Link to also sign in with Google",
+      "subtitleVerifyFirst": "Verify your email above to enable linking",
       "linkedBadge": "Linked",
       "linkAction": "Link"
+    },
+    "verifyEmail": {
+      "title": "Verify email",
+      "subtitlePending": "Confirm your email to secure your account and link Google",
+      "subtitleSent": "We sent a link to your inbox",
+      "action": "Send link",
+      "sentBadge": "Sent"
     },
     "theme": {
       "title": "Theme"

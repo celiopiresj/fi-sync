@@ -23,6 +23,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   CheckCircleIcon,
+  EnvelopeSimpleIcon,
   GlobeIcon,
   GoogleLogoIcon,
   MoonIcon,
@@ -163,8 +164,25 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
           </Link>
         </DropdownMenuItem>
 
+        {mounted && email && !googleLink.isEmailVerified && (
+          <DropdownMenuItem
+            disabled={googleLink.isSendingVerification || googleLink.verificationSent}
+            onSelect={() => {
+              void googleLink.sendVerificationEmail(pathname || "/");
+            }}
+          >
+            <EnvelopeSimpleIcon aria-hidden="true" className="text-warning" />
+            {t("userMenu.verifyEmail")}
+          </DropdownMenuItem>
+        )}
+
         <DropdownMenuItem
-          disabled={googleLink.isLoading || googleLink.isLinking || googleLink.isLinked}
+          disabled={
+            googleLink.isLoading ||
+            googleLink.isLinking ||
+            googleLink.isLinked ||
+            !googleLink.isEmailVerified
+          }
           onSelect={() => {
             void googleLink.linkGoogle(pathname || "/");
           }}
