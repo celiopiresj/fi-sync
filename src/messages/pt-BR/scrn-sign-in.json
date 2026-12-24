@@ -28,6 +28,32 @@
     "oauthFailed": {
       "title": "Não foi possível continuar a conexão",
       "description": "Tente de novo. Se continuar, volte para o aplicativo e conecte outra vez"
+    },
+    "provider": {
+      "accountNotLinked": {
+        "title": "Conta já cadastrada com e-mail e senha",
+        "description": "Este e-mail já possui uma conta criada com senha. Entre usando seu e-mail e senha abaixo."
+      },
+      "accessDenied": {
+        "title": "Login com Google cancelado",
+        "description": "O acesso foi cancelado antes de concluir. Tente novamente ou entre com e-mail e senha."
+      },
+      "emailNotVerified": {
+        "title": "E-mail ainda não verificado",
+        "description": "Verifique sua caixa de entrada para confirmar seu e-mail antes de entrar."
+      },
+      "signupDisabled": {
+        "title": "Não foi possível criar a conta",
+        "description": "Não foi possível concluir o cadastro automaticamente. Tente criar a conta com e-mail e senha."
+      },
+      "sessionExpired": {
+        "title": "Sessão de login expirada",
+        "description": "A tentativa de login com o Google expirou ou falhou. Tente novamente."
+      },
+      "generic": {
+        "title": "Não foi possível entrar",
+        "description": "Ocorreu um erro ao autenticar sua conta. Tente novamente ou entre com e-mail e senha."
+      }
     }
   },
 

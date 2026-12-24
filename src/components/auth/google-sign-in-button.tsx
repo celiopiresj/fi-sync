@@ -12,6 +12,7 @@ type Props = {
   // sign-in page overrides it during an MCP client's authorization (see
   // oauthCallbackUrl in src/lib/auth/oauth-visit.ts).
   callbackURL?: string;
+  onError?: (code: string) => void;
 };
 
 // Official Google "G" mark (fixed brand colors, not a theme token — same
@@ -43,7 +44,11 @@ function GoogleGlyph() {
 // Kicks off the OAuth redirect flow. Lands back on /auth/callback, which
 // finishes syncing the user row and redirects into the app — see
 // src/app/[locale]/auth/callback/page.tsx.
-export function GoogleSignInButton({ label, callbackURL = "/auth/callback" }: Props) {
+export function GoogleSignInButton({
+  label,
+  callbackURL = "/auth/callback",
+  onError,
+}: Props) {
   const t = useTranslations("common.auth");
   // Stays true on success — the page is about to navigate away to
   // Google, so the overlay should remain until it does. Only an error
@@ -57,9 +62,19 @@ export function GoogleSignInButton({ label, callbackURL = "/auth/callback" }: Pr
         provider: "google",
         callbackURL,
       });
-      if (result?.error) setIsRedirecting(false);
+      if (result?.error) {
+        setIsRedirecting(false);
+        onError?.(
+          String(
+            (result.error as { code?: string; message?: string }).code ??
+              result.error.message ??
+              "google_failed",
+          ),
+        );
+      }
     } catch {
       setIsRedirecting(false);
+      onError?.("google_failed");
     }
   }
 

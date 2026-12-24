@@ -18,18 +18,33 @@ export const dynamic = "force-dynamic";
 export default async function AuthCallbackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const locale = await getLocale();
+  const { next, error } = await searchParams;
+  const oauthReturn = safeOAuthReturnPath(next);
+
+  if (error) {
+    if (oauthReturn) {
+      const separator = oauthReturn.includes("?") ? "&" : "?";
+      redirect({
+        href: `${oauthReturn}${separator}error=${encodeURIComponent(error)}`,
+        locale,
+      });
+    }
+    redirect({
+      href: `/auth/sign-in?error=${encodeURIComponent(error)}`,
+      locale,
+    });
+  }
+
   const { data: session } = await auth.getSession();
-  const { next } = await searchParams;
 
   let isNewUser = false;
   if (session?.user?.id) {
     ({ isNewUser } = await ensureUserSynced(session.user.id));
   }
 
-  const oauthReturn = safeOAuthReturnPath(next);
   if (oauthReturn) redirect({ href: oauthReturn, locale });
 
   redirect({ href: isNewUser ? "/onboarding" : "/", locale });

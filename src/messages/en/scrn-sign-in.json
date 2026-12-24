@@ -28,6 +28,32 @@
     "oauthFailed": {
       "title": "Couldn't continue connecting",
       "description": "Try again. If it keeps failing, go back to the app and connect again"
+    },
+    "provider": {
+      "accountNotLinked": {
+        "title": "Account already uses email and password",
+        "description": "This email already has an account created with a password. Sign in with your email and password below."
+      },
+      "accessDenied": {
+        "title": "Google sign-in cancelled",
+        "description": "Access was cancelled before completing. Try again or sign in with email and password."
+      },
+      "emailNotVerified": {
+        "title": "Email not verified yet",
+        "description": "Check your inbox to verify your email address before signing in."
+      },
+      "signupDisabled": {
+        "title": "Couldn't create account",
+        "description": "Automatic sign-up couldn't be completed. Try creating an account with email and password."
+      },
+      "sessionExpired": {
+        "title": "Sign-in session expired",
+        "description": "Your Google sign-in attempt expired or failed. Please try again."
+      },
+      "generic": {
+        "title": "Couldn't sign in",
+        "description": "An error occurred while authenticating your account. Try again or sign in with email and password."
+      }
     }
   },
 

@@ -53,7 +53,10 @@ export default function SignUpPage() {
         </>
       }
     >
-      <GoogleSignInButton label={t("buttons.google")} />
+      <GoogleSignInButton
+        label={t("buttons.google")}
+        onError={() => setServerError(t("errors.generic.description"))}
+      />
 
       <AuthDivider label={t("divider")} />
 

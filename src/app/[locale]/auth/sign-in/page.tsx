@@ -13,12 +13,15 @@ import { isNextRedirectError } from "@/lib/next/is-redirect-error";
 import { useZodForm } from "@/lib/form/use-zod-form";
 import { signInWithEmail } from "./actions";
 import { signInSchema } from "./_schema/schema";
+import { resolveAuthErrorKey } from "./_lib/auth-error";
 import { useOAuthAuthorization } from "./_hooks/use-oauth-authorization";
 
 export default function SignInPage() {
   const t = useTranslations("scrn-sign-in");
   const [serverError, setServerError] = useState<string | null>(null);
+  const [socialErrorCode, setSocialErrorCode] = useState<string | null>(null);
   const oauth = useOAuthAuthorization();
+  const providerErrorKey = resolveAuthErrorKey(socialErrorCode) ?? oauth.urlErrorKey;
 
   const form = useZodForm(signInSchema, {
     defaultValues: {
@@ -27,6 +30,7 @@ export default function SignInPage() {
     },
     onSubmit: async ({ value }) => {
       setServerError(null);
+      setSocialErrorCode(null);
       try {
         const result = await signInWithEmail(value, { oauth: oauth.isOAuth });
         if (result?.error) {
@@ -71,12 +75,26 @@ export default function SignInPage() {
     >
       {oauth.status === "continuing" && <AuthLoadingScreen label={t("oauth.continuing")} />}
 
+      {providerErrorKey && (
+        <FormError
+          title={t(`errors.provider.${providerErrorKey}.title`)}
+          description={t(`errors.provider.${providerErrorKey}.description`)}
+        />
+      )}
+
       <FormError
         title={t("errors.oauthFailed.title")}
         description={oauth.status === "failed" ? t("errors.oauthFailed.description") : null}
       />
 
-      <GoogleSignInButton label={t("buttons.google")} callbackURL={oauth.googleCallbackUrl} />
+      <GoogleSignInButton
+        label={t("buttons.google")}
+        callbackURL={oauth.googleCallbackUrl}
+        onError={(code) => {
+          setServerError(null);
+          setSocialErrorCode(code);
+        }}
+      />
 
       <AuthDivider label={t("divider")} />
 
