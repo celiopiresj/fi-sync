@@ -48,9 +48,9 @@
     "verifyEmail": {
       "title": "Verify email",
       "subtitlePending": "Confirm your email to secure your account and link Google",
-      "subtitleSent": "We sent a link to your inbox",
-      "action": "Send link",
-      "sentBadge": "Sent"
+      "subtitleSent": "Enter the code sent to your email",
+      "action": "Verify",
+      "sentBadge": "Enter code"
     },
     "theme": {
       "title": "Theme"

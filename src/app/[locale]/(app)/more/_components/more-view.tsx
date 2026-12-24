@@ -36,6 +36,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ComponentType, ReactNode } from "react";
 import { useGoogleAccountLink } from "@/hooks/use-google-account-link";
+import { VerifyEmailDialog } from "@/components/auth/verify-email-dialog";
 import type { MoreOverview } from "../_types/types";
 
 const themeValues = ["light", "dark", "system"] as const;
@@ -104,6 +105,7 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
   // comment for why this guard exists (server/client must agree on the
   // first render or React throws a hydration mismatch).
   const [mounted, setMounted] = useState(false);
+  const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
@@ -193,11 +195,13 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
           {mounted && googleLink.email && !googleLink.isEmailVerified && (
             <button
               type="button"
-              disabled={googleLink.isSendingVerification || googleLink.verificationSent}
               onClick={() => {
-                void googleLink.sendVerificationEmail("/more");
+                setVerifyDialogOpen(true);
+                if (!googleLink.verificationSent) {
+                  void googleLink.sendVerificationCode();
+                }
               }}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 active:bg-muted/60 disabled:pointer-events-none disabled:opacity-80"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 active:bg-muted/60"
             >
               <RowIcon icon={EnvelopeSimpleIcon} />
               <RowContent
@@ -208,15 +212,11 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
                     : t("rows.verifyEmail.subtitlePending")
                 }
               />
-              {googleLink.verificationSent ? (
-                <span className="shrink-0 rounded-full bg-positive/10 px-2.5 py-0.5 text-xs font-medium text-positive">
-                  {t("rows.verifyEmail.sentBadge")}
-                </span>
-              ) : (
-                <span className="shrink-0 text-xs font-medium text-warning">
-                  {t("rows.verifyEmail.action")}
-                </span>
-              )}
+              <span className="shrink-0 text-xs font-medium text-warning">
+                {googleLink.verificationSent
+                  ? t("rows.verifyEmail.sentBadge")
+                  : t("rows.verifyEmail.action")}
+              </span>
             </button>
           )}
 
@@ -329,6 +329,18 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
           </button>
         </Card>
       </div>
+
+      {mounted && googleLink.email && (
+        <VerifyEmailDialog
+          open={verifyDialogOpen}
+          onOpenChange={setVerifyDialogOpen}
+          email={googleLink.email}
+          isSending={googleLink.isSendingVerification}
+          isVerifying={googleLink.isVerifyingEmail}
+          onResend={googleLink.sendVerificationCode}
+          onVerify={googleLink.verifyEmailCode}
+        />
+      )}
     </div>
   );
 }

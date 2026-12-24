@@ -48,9 +48,9 @@
     "verifyEmail": {
       "title": "Verificar e-mail",
       "subtitlePending": "Confirme seu e-mail para proteger sua conta e vincular o Google",
-      "subtitleSent": "Enviamos um link para sua caixa de entrada",
-      "action": "Enviar link",
-      "sentBadge": "Enviado"
+      "subtitleSent": "Digite o código enviado para o seu e-mail",
+      "action": "Verificar",
+      "sentBadge": "Inserir código"
     },
     "theme": {
       "title": "Tema"

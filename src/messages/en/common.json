@@ -38,10 +38,24 @@
     "googleLinked": "Google linked",
     "linkGoogleError": "Couldn't link your Google account. Please try again.",
     "verifyEmail": "Verify email",
-    "verifyEmailSent": "Verification link sent to your email.",
-    "verifyEmailError": "Couldn't send verification email. Please try again.",
+    "verifyEmailSent": "Verification code sent to your email.",
+    "verifyEmailError": "Couldn't send verification code. Please try again.",
     "verifyEmailFirst": "Verify your email before linking your Google account.",
     "signOut": "Sign out"
+  },
+  "verifyEmailDialog": {
+    "title": "Verify email",
+    "description": "Enter the 6-digit code sent to {email}.",
+    "codeLabel": "Verification code",
+    "confirm": "Confirm code",
+    "verifying": "Verifying…",
+    "cancel": "Cancel",
+    "resend": "Resend code",
+    "resending": "Resending…",
+    "errorTitle": "Invalid code",
+    "invalidCode": "Check the 6-digit code or request a new one.",
+    "success": "Email verified! You can now link your Google account.",
+    "close": "Close"
   },
   "language": {
     "label": "Language",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth/client";
@@ -10,9 +10,11 @@ const LINKED_ACCOUNTS_QUERY_KEY = ["auth", "linked-accounts"] as const;
 
 export function useGoogleAccountLink(enabled = true) {
   const t = useTranslations("common");
-  const { data: session } = authClient.useSession();
+  const queryClient = useQueryClient();
+  const { data: session, refetch: refetchSession } = authClient.useSession();
   const [isLinking, setIsLinking] = useState(false);
   const [isSendingVerification, setIsSendingVerification] = useState(false);
+  const [isVerifyingEmail, setIsVerifyingEmail] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
 
   const email = session?.user?.email ?? "";
@@ -35,13 +37,13 @@ export function useGoogleAccountLink(enabled = true) {
     accountsQuery.data?.some((account) => account.providerId === "google") ??
     false;
 
-  async function sendVerificationEmail(callbackURL: string) {
+  async function sendVerificationCode() {
     if (!email || isSendingVerification || isEmailVerified) return;
     setIsSendingVerification(true);
     try {
-      const result = await authClient.sendVerificationEmail({
+      const result = await authClient.emailOtp.sendVerificationOtp({
         email,
-        callbackURL,
+        type: "email-verification",
       });
       if (result?.error) {
         toast.error(t("userMenu.verifyEmailError"));
@@ -53,6 +55,28 @@ export function useGoogleAccountLink(enabled = true) {
       toast.error(t("userMenu.verifyEmailError"));
     } finally {
       setIsSendingVerification(false);
+    }
+  }
+
+  async function verifyEmailCode(otp: string): Promise<{ error: string | null }> {
+    if (!email || isVerifyingEmail) return { error: null };
+    setIsVerifyingEmail(true);
+    try {
+      const result = await authClient.emailOtp.verifyEmail({
+        email,
+        otp,
+      });
+      if (result?.error) {
+        return { error: t("verifyEmailDialog.invalidCode") };
+      }
+      await refetchSession();
+      await queryClient.invalidateQueries({ queryKey: LINKED_ACCOUNTS_QUERY_KEY });
+      toast.success(t("verifyEmailDialog.success"));
+      return { error: null };
+    } catch {
+      return { error: t("verifyEmailDialog.invalidCode") };
+    } finally {
+      setIsVerifyingEmail(false);
     }
   }
 
@@ -92,8 +116,10 @@ export function useGoogleAccountLink(enabled = true) {
     isLoading: accountsQuery.isLoading,
     isLinking,
     isSendingVerification,
+    isVerifyingEmail,
     verificationSent,
-    sendVerificationEmail,
+    sendVerificationCode,
+    verifyEmailCode,
     linkGoogle,
   };
 }

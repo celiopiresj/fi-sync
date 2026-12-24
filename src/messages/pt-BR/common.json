@@ -38,10 +38,24 @@
     "googleLinked": "Google vinculado",
     "linkGoogleError": "Não foi possível vincular a conta Google. Tente novamente.",
     "verifyEmail": "Verificar e-mail",
-    "verifyEmailSent": "Link de verificação enviado para o seu e-mail.",
-    "verifyEmailError": "Não foi possível enviar o e-mail de verificação. Tente novamente.",
+    "verifyEmailSent": "Código de verificação enviado para o seu e-mail.",
+    "verifyEmailError": "Não foi possível enviar o código de verificação. Tente novamente.",
     "verifyEmailFirst": "Verifique seu e-mail antes de vincular a conta Google.",
     "signOut": "Sair"
+  },
+  "verifyEmailDialog": {
+    "title": "Verificar e-mail",
+    "description": "Digite o código de 6 dígitos enviado para {email}.",
+    "codeLabel": "Código de verificação",
+    "confirm": "Confirmar código",
+    "verifying": "Verificando…",
+    "cancel": "Cancelar",
+    "resend": "Reenviar código",
+    "resending": "Reenviando…",
+    "errorTitle": "Código inválido",
+    "invalidCode": "Verifique o código de 6 dígitos ou peça um novo envio.",
+    "success": "E-mail verificado! Agora você já pode vincular sua conta Google.",
+    "close": "Fechar"
   },
   "language": {
     "label": "Idioma",

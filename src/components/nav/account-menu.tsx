@@ -33,6 +33,7 @@ import {
 } from "@phosphor-icons/react";
 import { initialsFrom } from "@/lib/format-initials";
 import { useGoogleAccountLink } from "@/hooks/use-google-account-link";
+import { VerifyEmailDialog } from "@/components/auth/verify-email-dialog";
 
 const themeValues = ["light", "dark", "system"] as const;
 
@@ -67,6 +68,7 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
   // or React throws a hydration mismatch. Same guard both ModeToggle and
   // UserMenu used to apply separately.
   const [mounted, setMounted] = useState(false);
+  const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
@@ -85,6 +87,7 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
   }
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
@@ -166,9 +169,11 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
 
         {mounted && email && !googleLink.isEmailVerified && (
           <DropdownMenuItem
-            disabled={googleLink.isSendingVerification || googleLink.verificationSent}
             onSelect={() => {
-              void googleLink.sendVerificationEmail(pathname || "/");
+              setVerifyDialogOpen(true);
+              if (!googleLink.verificationSent) {
+                void googleLink.sendVerificationCode();
+              }
             }}
           >
             <EnvelopeSimpleIcon aria-hidden="true" className="text-warning" />
@@ -205,5 +210,17 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    {mounted && email && (
+      <VerifyEmailDialog
+        open={verifyDialogOpen}
+        onOpenChange={setVerifyDialogOpen}
+        email={email}
+        isSending={googleLink.isSendingVerification}
+        isVerifying={googleLink.isVerifyingEmail}
+        onResend={googleLink.sendVerificationCode}
+        onVerify={googleLink.verifyEmailCode}
+      />
+    )}
+    </>
   );
 }
