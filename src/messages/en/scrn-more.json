@@ -37,6 +37,13 @@
       "title": "Telegram",
       "subtitle": "Check and record through the bot"
     },
+    "google": {
+      "title": "Google account",
+      "subtitleLinked": "You can sign in with Google or email and password",
+      "subtitleUnlinked": "Link to also sign in with Google",
+      "linkedBadge": "Linked",
+      "linkAction": "Link"
+    },
     "theme": {
       "title": "Theme"
     },

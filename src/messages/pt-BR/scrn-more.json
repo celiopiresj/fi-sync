@@ -37,6 +37,13 @@
       "title": "Telegram",
       "subtitle": "Consulte e registre pelo bot"
     },
+    "google": {
+      "title": "Conta Google",
+      "subtitleLinked": "Você pode entrar com Google ou e-mail e senha",
+      "subtitleUnlinked": "Vincule para entrar também com o Google",
+      "linkedBadge": "Vinculada",
+      "linkAction": "Vincular"
+    },
     "theme": {
       "title": "Tema"
     },

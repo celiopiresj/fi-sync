@@ -22,13 +22,16 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
+  CheckCircleIcon,
   GlobeIcon,
+  GoogleLogoIcon,
   MoonIcon,
   SignOutIcon,
   SunIcon,
   TelegramLogoIcon,
 } from "@phosphor-icons/react";
 import { initialsFrom } from "@/lib/format-initials";
+import { useGoogleAccountLink } from "@/hooks/use-google-account-link";
 
 const themeValues = ["light", "dark", "system"] as const;
 
@@ -70,6 +73,7 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
 
   const activeTheme = mounted ? (theme ?? "system") : "system";
   const email = mounted ? (session?.user?.email ?? "") : "";
+  const googleLink = useGoogleAccountLink(mounted && Boolean(session?.user?.id));
   // A caller-supplied name is server-rendered, so it is safe before
   // mount — it's identical on both sides of hydration.
   const name = nameProp ?? (mounted ? (session?.user?.name ?? email) : "");
@@ -157,6 +161,22 @@ export function AccountMenu({ name: nameProp, avatarSize = "sm" }: AccountMenuPr
             <TelegramLogoIcon />
             {t("userMenu.telegram")}
           </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          disabled={googleLink.isLoading || googleLink.isLinking || googleLink.isLinked}
+          onSelect={() => {
+            void googleLink.linkGoogle(pathname || "/");
+          }}
+        >
+          {googleLink.isLinked ? (
+            <CheckCircleIcon aria-hidden="true" className="text-positive" />
+          ) : (
+            <GoogleLogoIcon aria-hidden="true" />
+          )}
+          {googleLink.isLinked
+            ? t("userMenu.googleLinked")
+            : t("userMenu.linkGoogle")}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />

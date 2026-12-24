@@ -34,6 +34,9 @@
     "theme": "Theme",
     "language": "Language",
     "telegram": "Telegram",
+    "linkGoogle": "Link Google account",
+    "googleLinked": "Google linked",
+    "linkGoogleError": "Couldn't link your Google account. Please try again.",
     "signOut": "Sign out"
   },
   "language": {

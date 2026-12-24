@@ -34,6 +34,9 @@
     "theme": "Tema",
     "language": "Idioma",
     "telegram": "Telegram",
+    "linkGoogle": "Vincular conta Google",
+    "googleLinked": "Google vinculado",
+    "linkGoogleError": "Não foi possível vincular a conta Google. Tente novamente.",
     "signOut": "Sair"
   },
   "language": {

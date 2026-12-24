@@ -23,6 +23,7 @@ import {
   ChartBarIcon,
   ChartPieSliceIcon,
   GlobeIcon,
+  GoogleLogoIcon,
   MoonIcon,
   SignOutIcon,
   SunIcon,
@@ -33,6 +34,7 @@ import {
   type IconProps,
 } from "@phosphor-icons/react";
 import type { ComponentType, ReactNode } from "react";
+import { useGoogleAccountLink } from "@/hooks/use-google-account-link";
 import type { MoreOverview } from "../_types/types";
 
 const themeValues = ["light", "dark", "system"] as const;
@@ -106,6 +108,7 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
     setMounted(true);
   }, []);
   const activeTheme = mounted ? (theme ?? "system") : "system";
+  const googleLink = useGoogleAccountLink(mounted);
 
   async function handleSignOut() {
     await authClient.signOut();
@@ -185,6 +188,34 @@ export function MoreView({ overview, openFinanceEnabled = false }: MoreViewProps
             subtitle={t("rows.telegram.subtitle")}
             href="/telegram"
           />
+
+          <button
+            type="button"
+            disabled={googleLink.isLoading || googleLink.isLinking || googleLink.isLinked}
+            onClick={() => {
+              void googleLink.linkGoogle("/more");
+            }}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30 active:bg-muted/60 disabled:pointer-events-none disabled:opacity-80"
+          >
+            <RowIcon icon={GoogleLogoIcon} />
+            <RowContent
+              title={t("rows.google.title")}
+              subtitle={
+                googleLink.isLinked
+                  ? t("rows.google.subtitleLinked")
+                  : t("rows.google.subtitleUnlinked")
+              }
+            />
+            {googleLink.isLinked ? (
+              <span className="shrink-0 rounded-full bg-positive/10 px-2.5 py-0.5 text-xs font-medium text-positive">
+                {t("rows.google.linkedBadge")}
+              </span>
+            ) : (
+              <span className="shrink-0 text-xs font-medium text-primary">
+                {t("rows.google.linkAction")}
+              </span>
+            )}
+          </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild disabled={!mounted}>
