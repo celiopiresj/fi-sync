@@ -240,7 +240,7 @@ export function registerTransactionTools(server: McpServer) {
     {
       title: "Which invoice a card purchase lands in",
       description:
-        "Read-only: the invoice (closing and due date) a credit-card purchase on this date would land in, and with installments, the invoice of each one. Use it before creating an installment purchase dated in the past: if the first due dates already passed, ask whether to skip them (skipPastInstallments).",
+        "Read-only: the invoice (closing and due date) a credit-card purchase on this date would land in, and with installments, the invoice of each one. Use it before creating an installment purchase dated in the past: if the first due dates already passed, ask whether to add all of them or only the current and future ones (skipPastInstallments). `today` tells which installment is the current one.",
       inputSchema: {
         accountId: z.string().describe("Credit-card account id."),
         date: dateSchema,
@@ -303,7 +303,7 @@ export function registerTransactionTools(server: McpServer) {
     {
       title: "Create a credit-card purchase",
       description:
-        "Records a purchase (or refund, type=income) on a credit card, optionally in installments or recurring. It is placed on the right invoice automatically. Confirm the details with the user before calling.",
+        "Records a purchase (or refund, type=income) on a credit card, optionally in installments or recurring. It is placed on the right invoice automatically. To add an old installment purchase with only its current and future installments (e.g. bought in March in 10x, only from now on), pass the original purchase date, the total installments and skipPastInstallments=true; check with preview_card_invoice which installment is the current one. Confirm the details with the user before calling.",
       inputSchema: {
         accountId: z.string().describe("Credit-card account id."),
         cardId: z.string().describe("Physical card id of that account."),
@@ -320,7 +320,9 @@ export function registerTransactionTools(server: McpServer) {
         skipPastInstallments: z
           .boolean()
           .optional()
-          .describe("Only create the installments whose due date has not passed yet."),
+          .describe(
+            "Old installment purchase: create only the installments whose invoice due date is today or later, as the screen's 'only the upcoming ones' choice. Pass the ORIGINAL purchase date and the TOTAL number of installments: each keeps its number (e.g. starts at 7/10) and its value is computed over the total.",
+          ),
         status: statusSchema.optional(),
         recurrence: recurrenceSchema.optional(),
         personId: z.string().optional().describe("Who it belongs to. Defaults to the user."),
@@ -439,7 +441,7 @@ export function registerTransactionTools(server: McpServer) {
     {
       title: "Create several credit-card purchases",
       description:
-        "Records several credit-card purchases at once (all or nothing), each optionally in installments. A failure names the row index.",
+        "Records several credit-card purchases at once (all or nothing), each optionally in installments. A row with skipPastInstallments=true creates only the installments still due, as in create_card_purchase. A failure names the row index.",
       inputSchema: {
         rows: z
           .array(
@@ -453,7 +455,10 @@ export function registerTransactionTools(server: McpServer) {
               date: dateSchema.optional(),
               installments: z.number().int().min(1).max(48).optional(),
               installmentAmountMode: z.enum(["total", "perInstallment"]).optional(),
-              skipPastInstallments: z.boolean().optional(),
+              skipPastInstallments: z
+                .boolean()
+                .optional()
+                .describe("Old installment purchase: create only the installments whose invoice due date is today or later, as the screen's 'only the upcoming ones' choice. Pass the ORIGINAL purchase date and the TOTAL number of installments: each keeps its number (e.g. starts at 7/10) and its value is computed over the total."),
               personId: z.string().optional(),
               splits: splitsSchema.optional(),
             }),
@@ -513,7 +518,12 @@ export function registerTransactionTools(server: McpServer) {
           .max(48)
           .optional()
           .describe("Credit-card purchases only: how many installments the purchase should have."),
-        skipPastInstallments: z.boolean().optional(),
+        skipPastInstallments: z
+          .boolean()
+          .optional()
+          .describe(
+            "Credit-card purchases only, when installments grows: create only the new installments whose due date is today or later.",
+          ),
         personId: z.string().optional().describe("Who it belongs to; removes any division between people."),
         splits: splitsSchema.optional(),
       },
